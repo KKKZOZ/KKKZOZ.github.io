@@ -4,6 +4,7 @@
 #tola-meta((
   title: "Concurrency Control as a Service",
   date: "2025-07-11",
+  summary: "CCaaS decouples concurrency control from execution and storage in disaggregated databases, resolving read-write and write-write conflicts via sharded, epoch-based optimistic concurrency control over transaction read and write sets.",
   tags: ("VLDB-25", "Distributed-Transactions"),
 ))
 

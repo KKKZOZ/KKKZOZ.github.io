@@ -4,7 +4,7 @@
 #import "/figures/binary-coding-quantization.typ" as fig
 
 #tola-meta((
-  title: "Binary-Coding Quantization: Weights as Sums of Signs",
+  title: "Binary-Coding Quantization",
   date: "2026-11-24",
   summary: "How BCQ writes a weight as a sum of signed scales, how greedy and alternating fits choose the scales, how fast its error falls with each bit, how it compares with uniform quantization, and how a kernel computes with bit planes.",
   tags: ("Quantization", "LLM-Inference"),
@@ -117,35 +117,38 @@ Each step only adds a correction, so the first _p_ planes are exactly what greed
 
 == Where Greedy Falls Short
 
-Each greedy α is the best scale for its own plane given the earlier ones, but it is chosen before the later planes exist. In @tab-greedy-steps, greedy ends with #mi(`\alpha = (0.5, 0.45)`), the grid {−0.95, −0.05, 0.05, 0.95} and a squared error of 0.29. With the same signs, two planes can do much better.
+*Greedy chooses #mi(`\alpha_1`) before plane 2 exists and never goes back to it, so the two scales together are not the best pair.* To see why, look at what two planes do to a weight.
 
-To see where greedy's α go wrong, split each value #mi(`\alpha_1 b_1 + \alpha_2 b_2`) into a sign and a magnitude. With two planes and #mi(`\alpha_1 > \alpha_2`):
+*Two planes give each magnitude one of two levels.* The value of a weight is #mi(`\alpha_1 b_1 + \alpha_2 b_2`) with #mi(`\alpha_1 > \alpha_2`):
 
-- *The sign of the value is the sign of #mi(`b_1`)*, because #mi(`\alpha_2`) is too small to flip it.
-- *The magnitude depends on whether #mi(`b_2`) has the same sign as #mi(`b_1`):*
-  - same sign: the two terms add, and the magnitude is #mi(`\alpha_1 + \alpha_2`), the large level;
-  - opposite signs: the two terms partly cancel, and the magnitude is #mi(`\alpha_1 - \alpha_2`), the small level.
+- Its sign is the sign of #mi(`b_1`), because #mi(`\alpha_2`) is too small to flip it.
+- Its magnitude, the absolute value, is #mi(`\alpha_1 + \alpha_2`), the large level, when #mi(`b_2`) has the same sign as #mi(`b_1`), and #mi(`\alpha_1 - \alpha_2`), the small level, when it has the opposite sign.
 
-So plane 2 splits the weights into two classes by magnitude. In @tab-greedy-steps, #mi(`b_2`) has the opposite sign of #mi(`b_1`) for _w_#sub[1], _w_#sub[2] and _w_#sub[3], the small class (|_w_| = 0.3, 0.1, 0.2), and the same sign for _w_#sub[4], the large class (|_w_| = 1.4).
+The four values are therefore #mi(`\pm(\alpha_1 + \alpha_2)`) and #mi(`\pm(\alpha_1 - \alpha_2)`). A weight with #mi(`b_1 = b_2 = -1`) takes #mi(`-(\alpha_1 + \alpha_2)`): the large level, on the negative side. So plane 2 sorts the weights by |_w_| into a small class and a large class.
 
-For a fixed split, the best level for each class is the mean |_w_| of that class, for the same reason that one plane takes #mi(`\alpha = \operatorname{mean}\lvert w \rvert`):
+*The best level for each class is the mean |w| of that class*, for the same reason that one plane takes #mi(`\alpha = \operatorname{mean}\lvert w \rvert`). In the example of @tab-greedy-steps, |_w_| = 0.3, 0.1, 0.2 and 1.4. The first three are the small class, with mean 0.2, and 1.4 alone is the large class. Solving #mi(`\alpha_1 - \alpha_2 = 0.2`) and #mi(`\alpha_1 + \alpha_2 = 1.4`) gives #mi(`\alpha = (0.8, 0.6)`).
 
-- small class: (0.3 + 0.1 + 0.2) / 3 = 0.2;
-- large class: 1.4.
+*Greedy centres both levels on the mean of all |w|.* Its #mi(`\alpha_1`) is mean |_w_| = 0.5, and its #mi(`\alpha_2`) is the mean distance of |_w_| from 0.5, (0.2 + 0.4 + 0.3 + 0.9) / 4 = 0.45. The two levels are 0.5 ± 0.45:
 
-Solving #mi(`\alpha_1 - \alpha_2 = 0.2`) and #mi(`\alpha_1 + \alpha_2 = 1.4`) gives #mi(`\alpha_1 = 0.8,\ \alpha_2 = 0.6`). Greedy instead puts the two levels at #mi(`0.5 \pm 0.45`), that is, 0.05 and 0.95, centred on mean |_w_| = 0.5 rather than on the two class means.
+#figure(
+  table(
+    columns: 4,
+    table.header([Class], [|_w_|], [Best level (class mean)], [Greedy level]),
+    [small], [0.3, 0.1, 0.2], [0.2], [0.5 − 0.45 = 0.05],
+    [large], [1.4], [1.4], [0.5 + 0.45 = 0.95],
+  ),
+  caption: [The two magnitude levels of a 2-plane fit on #mi(`w = (-0.3, -0.1, 0.2, 1.4)`), at the class means and as greedy places them.],
+) <tab-greedy-levels>
 
-With #mi(`\alpha = (0.8, 0.6)`) and the same signs, the grid is {−1.4, −0.2, 0.2, 1.4} and the squared error is 0.02, 14 times lower:
+Greedy's levels sit at equal distances on either side of 0.5. With three small weights and one large one, 0.5 lies close to the small class, so both levels come out too low: 0.05 instead of 0.2, and 0.95 instead of 1.4. With the same signs and #mi(`\alpha = (0.8, 0.6)`), the squared error falls from 0.29 to 0.02:
 
 #figure(fig.fig-fit(), caption: [The same four weights and the same signs, with greedy α (a) and with α refitted by least squares (b). Each weight's value is the tip of its orange arrow.]) <fig-fit>
 
-*Greedy never makes this correction.* It fixes #mi(`\alpha_1`) before plane 2 exists and does not go back to it. Refitting α for fixed signs is the first step of the alternating method in the next section.
-
-*Greedy's two levels are the class means only when as many weights fall above mean |w| as below.* With half the weights in each class, of class means #mi(`m_s`) and #mi(`m_l`), mean |_w_| is #mi(`(m_s + m_l)/2`) and the mean distance from it is #mi(`(m_l - m_s)/2`), so greedy lands on #mi(`m_s`) and #mi(`m_l`) exactly. The example has 3 small weights and 1 large one.
-
-Bell-shaped weights are unbalanced in the same direction: for a Gaussian, only 42.5% of the magnitudes exceed their mean. The greedy levels then sit below both class means:
+*Greedy's levels are right only when half of the magnitudes lie above their mean.* With class means #mi(`m_s`) and #mi(`m_l`) and half the weights in each class, mean |_w_| is #mi(`(m_s + m_l)/2`) and the mean distance from it is #mi(`(m_l - m_s)/2`), so greedy's levels, mean |_w_| plus or minus that distance, land on #mi(`m_s`) and #mi(`m_l`) exactly. Bell-shaped weights have more small magnitudes than large ones, like the example: for a Gaussian, only 42.5% of the magnitudes exceed their mean, and both greedy levels sit below the class means:
 
 #figure(fig.fig-magnitude(), caption: [Two planes on Gaussian weights, seen as a 2-level quantizer of |_w_|. (a) Greedy splits at mean |_w_| = 0.798 and puts the levels at 0.798 ± 0.483; the class means (hollow) are 0.378 and 1.365. (b) The best 2-plane fit: each level is its class mean and the split lies halfway between them. _D_(2) is the remaining share of the energy.]) <fig-magnitude>
+
+In short, #mi(`\alpha_1 = 0.5`) is the best scale for one plane, but with two planes the levels should be centred on (0.2 + 1.4) / 2 = 0.8. Refitting α for fixed signs is the first step of the alternating method below.
 
 == Alternating: All Planes Together
 

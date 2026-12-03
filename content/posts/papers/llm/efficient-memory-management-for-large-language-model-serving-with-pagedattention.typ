@@ -4,6 +4,7 @@
 #tola-meta((
   title: "Efficient Memory Management for Large Language Model Serving with PagedAttention",
   date: "2025-07-23",
+  summary: "PagedAttention and vLLM apply OS virtual memory paging to LLM serving, mapping non-contiguous KV cache blocks via block tables to eliminate fragmentation and enable copy-on-write memory sharing.",
   tags: ("arXiv-23", "LLM-Inference", "Memory-Management"),
 ))
 

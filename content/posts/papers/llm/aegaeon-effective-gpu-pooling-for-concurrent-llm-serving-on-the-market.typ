@@ -4,6 +4,7 @@
 #tola-meta((
   title: "Aegaeon Effective GPU Pooling for Concurrent LLM Serving on the Market",
   date: "2025-10-28",
+  summary: "Notes on Aegaeon, a multi-LLM serving system using token-level preemptive auto-scaling, disaggregated prefill and decode GPU pools, runtime component reuse, and custom VRAM and DRAM management to cut model-switching overhead.",
   tags: ("LLM-Serving", "GPU", "Schedule"),
   draft: true,
 ))

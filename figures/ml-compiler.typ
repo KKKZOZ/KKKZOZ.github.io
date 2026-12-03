@@ -4,7 +4,7 @@
 // so it renders at true scale in the 760px column.
 
 #import "@tola-modules/nasapunk:0.0.0": cetz
-#import "@tola-modules/nasapunk:0.0.0": arrow, box-swatch, c, cells, curve-arrow, legend, line-swatch, pill, seg, tag, txt
+#import "@tola-modules/nasapunk:0.0.0": arrow, box-swatch, c, cells, curve-arrow, legend, line-swatch, palette, pill, seg, tag, txt
 
 // ============================================================================
 // IR pipeline: one SiluAndMul through the layers
@@ -124,7 +124,7 @@
   let (bw, bh) = (100, 4.5)
   cells((0, 0), 32, 2, bw, bh, paint: (r, k) => if r == 2 and k == 1 { c.orange } else if calc.rem(r, 2) == 0 {
     c.blue1
-  } else { rgb("#D2E2E7") })
+  } else { palette.blue-mid })
   content((50, 4), txt("a1 0–255"), anchor: "south")
   content((150, 4), txt("a1 256–511"), anchor: "south")
   content((-4, -2), txt("a0 = 0"), anchor: "east")

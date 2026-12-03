@@ -4,6 +4,7 @@
 #tola-meta((
   title: "DistServe Disaggregating Prefill and Decoding for Goodput-optimized Large Language Model Serving",
   date: "2025-11-03",
+  summary: "DistServe disaggregates LLM prefill and decoding onto separate GPUs to eliminate phase interference, tailoring parallelism and batching per phase with cluster-aware placement and pull-based KV cache transfer.",
   tags: ("OSDI-24", "LLM-Serving"),
 ))
 

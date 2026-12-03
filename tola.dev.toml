@@ -1,0 +1,10 @@
+# Settings for `mise run dev` (`tola dev -C tola.dev.toml`) only: everything
+# in tola.toml, plus the overrides below. `tola build`, `tola preview` and
+# plain `tola dev` read tola.toml alone and publish every post.
+include = ["tola.toml"]
+
+[modules.nasapunk.options]
+# Build only the newest 20 posts while writing: about 4 GB and 17 s for the
+# first build instead of 6.5 GB and 23 s. Links to the other posts show as
+# plain text.
+recent-posts = 20

@@ -4,6 +4,7 @@
 #tola-meta((
   title: "[100 Mistakes in Golang 02] Chapter 2",
   date: "2025-02-20",
+  summary: "Notes on Go code and project organization covering early returns, consumer-side interfaces, returning structs, type embedding pitfalls, functional options for configuration, package layout, and documentation.",
   tags: ("Reading Note", "100 Mistakes in Golang"),
   weight: 10,
   series: "100 Mistakes in Golang",

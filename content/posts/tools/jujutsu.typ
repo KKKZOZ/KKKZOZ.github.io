@@ -5,6 +5,7 @@
 #tola-meta((
   title: "Jujutsu (jj) Tutorial",
   date: "2025-04-04",
+  summary: "记录 Jujutsu (jj) 的日常命令与工作流，涵盖 change 操作、squash 工作流、GitHub 协作、revset 语法及修改历史提交。",
   updated: "2026-11-02",
   tags: ("Dev",),
   weight: 10,

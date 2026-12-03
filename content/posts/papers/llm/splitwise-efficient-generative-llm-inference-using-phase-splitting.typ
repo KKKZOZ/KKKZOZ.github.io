@@ -4,6 +4,7 @@
 #tola-meta((
   title: "Splitwise Efficient Generative LLM Inference Using Phase Splitting",
   date: "2025-11-03",
+  summary: "Notes on Splitwise, analyzing compute-bound prefill versus memory-bound decoding characteristics to separate both LLM inference phases onto specialized hardware for better utilization and cost.",
   tags: ("ISCA24", "LLM-Serving"),
 ))
 

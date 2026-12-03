@@ -3,6 +3,7 @@
 #tola-meta((
   title: "LLM Generated Content",
   date: "2025-08-08",
+  summary: "通过实际场景说明 git worktree 的并行修复流程、--force-with-lease 的引用检查机制，以及 MCP 协议如何在多轮工具调用中维护上下文。",
   tags: ("Misc.",),
   weight: 0,
 ))

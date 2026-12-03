@@ -4,6 +4,7 @@
 #tola-meta((
   title: "SLED A Speculative LLM Decoding Framework for Efficient Edge Serving",
   date: "2025-12-07",
+  summary: "Notes on SLED, an edge speculative decoding framework that splits draft and verifier models across device and server, overlapping draft generation with server verification.",
   tags: ("SEC-25",),
 ))
 

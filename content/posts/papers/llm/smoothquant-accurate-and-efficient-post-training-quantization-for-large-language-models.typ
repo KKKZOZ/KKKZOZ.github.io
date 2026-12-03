@@ -4,6 +4,7 @@
 #tola-meta((
   title: "SmoothQuant Accurate and Efficient Post-Training Quantization for Large Language Models",
   date: "2025-11-16",
+  summary: "Notes on SmoothQuant, a W8A8 post-training quantization method that migrates activation outlier difficulty to weights via per-channel scaling for standard INT8 GEMM kernels.",
   tags: ("ICML-23", "Quantization"),
 ))
 

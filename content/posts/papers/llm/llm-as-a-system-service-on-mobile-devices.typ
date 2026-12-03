@@ -4,6 +4,7 @@
 #tola-meta((
   title: "LLM as a System Service on Mobile Devices",
   date: "2025-08-18",
+  summary: "Exposing an LLM as a mobile OS service and managing persistent KV cache contexts via tolerance-aware chunk compression, a swapping-recompute pipeline, and chunk eviction.",
   tags: ("arXiv-24",),
 ))
 

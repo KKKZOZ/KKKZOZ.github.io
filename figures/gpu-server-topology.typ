@@ -6,16 +6,14 @@
 // Same conventions as /utils/figure.typ: 1pt per unit, y grows upward, < ~560pt wide.
 
 #import "@tola-modules/nasapunk:0.0.0": cetz
-#import "@tola-modules/nasapunk:0.0.0": arrow, box-swatch, c, legend
+#import "@tola-modules/nasapunk:0.0.0": arrow, box-swatch, c, cells, legend, tag, txt
 
 // ============================================================================
 // Shared pieces
 // ============================================================================
 
-#let txt(body, size: 8.5pt, fill: c.muted, weight: 400, style: "normal") = text(
-  size: size, fill: fill, weight: weight, style: style, body,
-)
-#let head(body, fill: c.ink) = text(size: 8pt, weight: 700, tracking: .6pt, fill: fill, upper(body))
+#let txt = txt.with(size: 8.5pt)
+#let head = tag.with(fill: c.ink, size: 8pt, weight: 700, tracking: .6pt)
 
 // Geometry of a CPU package: top edge at y = 0, fabric (and UPI) at `fab`.
 #let cpu-h = 58
@@ -104,24 +102,15 @@
 
 /// A small `nvidia-smi topo -m` matrix; `o` is its top-left corner.
 #let mat(o, names, rows, hot: ()) = {
-  import cetz.draw: *
   let (x, y) = o
   let (lw, cw, ch) = (34, 34, 18)
-  content((x, y + 12), txt("nvidia-smi topo -m", size: 7.5pt, weight: 600), anchor: "west")
-  for (j, n) in names.enumerate() {
-    content((x + lw + (j + .5) * cw, y - ch / 2), txt(n, size: 7.5pt, fill: c.ink, weight: 700))
-  }
-  for (i, row) in rows.enumerate() {
-    let yy = y - (i + 1) * ch
-    content((x + lw - 5, yy - ch / 2), txt(names.at(i), size: 7.5pt, fill: c.ink, weight: 700), anchor: "east")
-    for (j, v) in row.enumerate() {
-      let on = (i, j) in hot
-      let fill = if i == j { c.grey1 } else if on { c.orange1 } else { c.panel }
-      rect((x + lw + j * cw, yy), (x + lw + (j + 1) * cw, yy - ch), fill: fill, stroke: .8pt + white)
-      content((x + lw + (j + .5) * cw, yy - ch / 2),
-        txt(v, size: 7.5pt, fill: if on { c.orange } else if i == j { c.muted } else { c.ink }, weight: if on { 700 } else { 400 }))
-    }
-  }
+  let name(n) = txt(n, size: 7.5pt, fill: c.ink, weight: 700)
+  cetz.draw.content((x, y + 12), txt("nvidia-smi topo -m", size: 7.5pt, weight: 600), anchor: "west")
+  cells((x + lw, y - ch), rows.len(), names.len(), cw, ch, gap: .8pt, labels: rows,
+    paint: (i, j) => if i == j { c.grey1 } else if (i, j) in hot { c.orange1 } else { c.panel },
+    ink: (i, j) => if (i, j) in hot { c.orange } else if i == j { c.muted } else { c.ink },
+    weight: (i, j) => if (i, j) in hot { 700 } else { 400 },
+    row-labels: names.map(name), col-labels: names.map(name))
 }
 
 /// A full matrix from a function of (i, j); the diagonal is X.
@@ -474,12 +463,9 @@
     line((x, sy - 10), (x, ny + gpu-h / 2), stroke: cold)
   }
   // three destinations from GPU0
-  line((g0 - 6, gy + gpu-h / 2), (g0 - 6, nv), (g1, nv), (g1, gy + gpu-h / 2), stroke: hot-w + c.teal,
-    mark: (end: "stealth", fill: c.teal, scale: .5))
-  line((g0 - 6, gy - gpu-h / 2), (g0 - 6, -212), stroke: hot-w + c.orange,
-    mark: (end: "stealth", fill: c.orange, scale: .5))
-  line((g0 + 6, gy - gpu-h / 2), (g0 + 6, sy - 3), (370, sy - 3), stroke: hot-w + c.ink,
-    mark: (end: "stealth", fill: c.ink, scale: .5))
+  arrow((g0 - 6, gy + gpu-h / 2), (g0 - 6, nv), (g1, nv), (g1, gy + gpu-h / 2), color: c.teal, w: hot-w)
+  arrow((g0 - 6, gy - gpu-h / 2), (g0 - 6, -212), color: c.orange, w: hot-w)
+  arrow((g0 + 6, gy - gpu-h / 2), (g0 + 6, sy - 3), (370, sy - 3), color: c.ink, w: hot-w)
   rect((40, nv + 10), (260, nv - 10), fill: none, stroke: .8pt + c.teal, radius: 2)
   content((150, nv + 14), txt("NVSwitch", size: 7.5pt, fill: c.teal, weight: 700), anchor: "south")
   rect((40, sy + 10), (300, sy - 10), fill: none, stroke: .8pt + c.line, radius: 2)
@@ -526,8 +512,7 @@
   content((280, dy - 22), txt("② InfiniBand / RoCE", size: 7.5pt, fill: c.orange, weight: 600))
   // inside each node, the transfer turns around in the PCIe switch
   line((55, dy + gpu-h / 2), (55, sy), (155, sy), (155, dy + gpu-h / 2), stroke: hs)
-  line((395, dy + gpu-h / 2), (395, sy), (495, sy), (495, dy + gpu-h / 2), stroke: hs,
-    mark: (end: "stealth", fill: c.orange, scale: .5))
+  arrow((395, dy + gpu-h / 2), (395, sy), (495, sy), (495, dy + gpu-h / 2), color: c.orange, w: hot-w)
   gpu(55, dy, "GPU0", hot: true)
   nic(155, dy, "NIC0")
   nic(395, dy, "NIC0")

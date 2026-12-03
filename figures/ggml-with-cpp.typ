@@ -2,16 +2,14 @@
 // Same conventions as /utils/figure.typ: 1pt per unit, y grows upward, < ~560pt wide.
 
 #import "@tola-modules/nasapunk:0.0.0": cetz
-#import "@tola-modules/nasapunk:0.0.0": arrow, box-swatch, c, curve-arrow, legend
+#import "@tola-modules/nasapunk:0.0.0": arrow, box-swatch, brace, c, cells, curve-arrow, legend, txt
 
 // ============================================================================
 // Shared pieces
 // ============================================================================
 
-#let txt(body, size: 9pt, fill: c.muted, weight: 400, style: "normal") = text(
-  size: size, fill: fill, weight: weight, style: style, body,
-)
-#let head(body, fill: c.ink) = text(size: 9pt, weight: 700, fill: fill, body)
+#let txt = txt.with(size: 9pt)
+#let head = txt.with(fill: c.ink, weight: 700)
 #let dotted = (paint: c.line, thickness: .5pt, dash: "dotted")
 #let dashed(color) = (paint: color, thickness: .8pt, dash: "dashed")
 
@@ -37,28 +35,14 @@
   ))
 }
 
+#let cells = cells.with(gap: .6pt, size: 9pt)
 /// A row of labelled cells; `o` is the top-left corner.
-#let vals(o, labels, w, ht, paint: k => c.grey1, size: 8.5pt, ink: k => c.ink, weight: 400) = {
-  import cetz.draw: *
-  let (x, y) = o
-  for (k, body) in labels.enumerate() {
-    rect((x + k * w, y), (x + (k + 1) * w, y - ht), fill: paint(k), stroke: .6pt + white)
-    content((x + (k + .5) * w, y - ht / 2), txt(body, size: size, fill: ink(k), weight: weight))
-  }
-}
+#let vals(o, labels, w, h, ..args) = cells(o, 1, labels.len(), w, h, labels: (labels,), size: 8.5pt, ..args)
 
 /// An arc with an arrow head from (x0, y) to (x1, y); `rise` < 0 bends it downward.
-#let hop(x0, x1, y, rise, color: c.orange) = cetz.draw.bezier(
-  (x0, y), (x1, y), (x0, y + rise), (x1, y + rise),
-  stroke: .8pt + color, mark: (end: "stealth", fill: color, scale: .5),
+#let hop(x0, x1, y, rise, color: c.orange) = curve-arrow(
+  (x0, y), (x1, y), (x0, y + rise), (x1, y + rise), color: color, w: .8pt,
 )
-
-/// A bracket under x0..x1 at height y, with a label below it.
-#let brace(x0, x1, y, body, color: c.line) = {
-  import cetz.draw: *
-  line((x0, y), (x0, y - 4), (x1, y - 4), (x1, y), stroke: .7pt + color)
-  content(((x0 + x1) / 2, y - 7), body, anchor: "north")
-}
 
 // ============================================================================
 // Tensor layout: ne / nb, reshape, view, cont, permute
@@ -71,12 +55,7 @@
   let names = (("a0", "a1", "a2"), ("b0", "b1", "b2"))
   let fills = (c.blue1, c.orange1)
   content((1.5 * cw, 40), head("Logical view"), anchor: "south")
-  for r in range(2) {
-    for k in range(3) {
-      rect((k * cw, -r * ch), ((k + 1) * cw, -(r + 1) * ch), fill: fills.at(r), stroke: .6pt + white)
-      content(((k + .5) * cw, -(r + .5) * ch), txt(names.at(r).at(k), fill: c.ink))
-    }
-  }
+  cells((0, 0), 2, 3, cw, ch, paint: (r, k) => fills.at(r), labels: names)
   arrow((0, 8), (3 * cw, 8), color: c.muted)
   content((1.5 * cw, 12), txt("ne0 = 3", size: 8.5pt), anchor: "south")
   arrow((-8, 0), (-8, -2 * ch), color: c.muted)
@@ -84,11 +63,8 @@
 
   let (x0, mw) = (180, 40)
   let flat = names.at(0) + names.at(1)
-  for (i, n) in flat.enumerate() {
-    rect((x0 + i * mw, -12), (x0 + (i + 1) * mw, -36), fill: fills.at(calc.floor(i / 3)), stroke: .6pt + white)
-    content((x0 + (i + .5) * mw, -24), txt(n, fill: c.ink))
-    content((x0 + i * mw, -40), txt("+" + str(4 * i), size: 7.5pt), anchor: "north")
-  }
+  vals((x0, -12), flat, mw, 24, paint: (r, i) => fills.at(calc.floor(i / 3)), size: 9pt)
+  for i in range(6) { content((x0 + i * mw, -40), txt("+" + str(4 * i), size: 7.5pt), anchor: "north") }
   content((x0 + 6 * mw, -40), txt("+24", size: 7.5pt), anchor: "north")
   content((x0, -56), head("Memory, row by row"), anchor: "north-west")
 
@@ -110,19 +86,12 @@
   let nm = ("a0", "a1", "a2", "a3")
   let (cw, ch) = (32, 24)
   // [2, 2]
-  for i in range(4) {
-    let (r, k) = (calc.floor(i / 2), calc.rem(i, 2))
-    rect((k * cw, -r * ch), ((k + 1) * cw, -(r + 1) * ch), fill: cols.at(i), stroke: .6pt + white)
-    content(((k + .5) * cw, -(r + .5) * ch), txt(nm.at(i), fill: c.ink))
-  }
+  cells((0, 0), 2, 2, cw, ch, paint: (r, k) => cols.at(2 * r + k), labels: (r, k) => nm.at(2 * r + k))
   content((cw, 6), txt("[2, 2]", fill: c.ink, weight: 700), anchor: "south")
   content((cw, -2 * ch - 6), align(center, txt("ne = {2, 2}\nnb = {4, 8}", size: 8pt)), anchor: "north")
   // [1, 4]
   let rx = 240
-  for i in range(4) {
-    rect((rx + i * cw, -12), (rx + (i + 1) * cw, -36), fill: cols.at(i), stroke: .6pt + white)
-    content((rx + (i + .5) * cw, -24), txt(nm.at(i), fill: c.ink))
-  }
+  vals((rx, -12), nm, cw, 24, paint: (r, i) => cols.at(i), size: 9pt)
   content((rx + 2 * cw, -6), txt("[1, 4]", fill: c.ink, weight: 700), anchor: "south")
   content((rx + 2 * cw, -42), align(center, txt("ne = {4, 1}\nnb = {4, 16}", size: 8pt)), anchor: "north")
 
@@ -131,10 +100,7 @@
 
   // shared bytes
   let mx = 120
-  for i in range(4) {
-    rect((mx + i * cw, -100), (mx + (i + 1) * cw, -124), fill: cols.at(i), stroke: .6pt + white)
-    content((mx + (i + .5) * cw, -112), txt(nm.at(i), fill: c.ink))
-  }
+  vals((mx, -100), nm, cw, 24, paint: (r, i) => cols.at(i), size: 9pt)
   curve-arrow((cw, -82), (mx + 4, -98), (cw, -98), (mx - 30, -98), color: c.orange)
   curve-arrow((rx + 2 * cw, -70), (mx + 10, -97), (rx + 2 * cw, -92), (mx + 60, -84), color: c.orange)
   content((mx + 2 * cw, -130), txt("Same data pointer; the bytes keep their order", size: 8pt, fill: c.ink), anchor: "north")
@@ -230,20 +196,10 @@
   import cetz.draw: *
   let col = (a: c.blue1, b: c.teal1, c: c.orange1, d: c.blue2)
   let (cw, ch, mw) = (36, 24, 32)
-  let grid(x0, rows) = {
-    for (r, row) in rows.enumerate() {
-      for (k, e) in row.enumerate() {
-        rect((x0 + k * cw, -r * ch), (x0 + (k + 1) * cw, -(r + 1) * ch), fill: col.at(e), stroke: .6pt + white)
-        content((x0 + (k + .5) * cw, -(r + .5) * ch), txt(e, fill: c.ink, weight: 600))
-      }
-    }
-  }
+  let grid(x0, rows) = cells((x0, 0), 2, 2, cw, ch, paint: (r, k) => col.at(rows.at(r).at(k)), labels: rows, weight: 600)
   let strip(x0) = {
-    for (i, e) in ("a", "b", "c", "d").enumerate() {
-      rect((x0 + i * mw, -76), (x0 + (i + 1) * mw, -98), fill: col.at(e), stroke: .6pt + white)
-      content((x0 + (i + .5) * mw, -87), txt(e, fill: c.ink))
-      content((x0 + i * mw, -72), txt(str(4 * i), size: 7pt), anchor: "south")
-    }
+    vals((x0, -76), ("a", "b", "c", "d"), mw, 22, paint: (r, i) => col.at("abcd".at(i)), size: 9pt)
+    for i in range(4) { content((x0 + i * mw, -72), txt(str(4 * i), size: 7pt), anchor: "south") }
   }
   // A
   grid(28, (("a", "b"), ("c", "d")))
@@ -270,13 +226,7 @@
 #let fig-mul-mat() = cetz.canvas(length: 1pt, {
   import cetz.draw: *
   let (cw, ch) = (18, 16)
-  let mat(x0, rows, cols, paint) = {
-    for r in range(rows) {
-      for k in range(cols) {
-        rect((x0 + k * cw, -r * ch), (x0 + (k + 1) * cw, -(r + 1) * ch), fill: paint(r, k), stroke: .6pt + white)
-      }
-    }
-  }
+  let mat(x0, rows, cols, paint) = cells((x0, 0), rows, cols, cw, ch, paint: paint)
   mat(0, 3, 4, (r, k) => if r == 1 { c.orange1 } else { c.grey1 })
   content((36, 6), align(center, txt("a\n", fill: c.ink, weight: 700) + txt("ne = {K=4, M=3}", size: 8pt)), anchor: "south")
   content((-4, -1.5 * ch), txt("m=1", size: 7.5pt, fill: c.orange), anchor: "east")
@@ -301,9 +251,9 @@
   rect((0, 10), (120, -110), fill: c.panel, stroke: none, radius: 4pt)
   content((60, 16), head("ggml_cgraph"), anchor: "south")
   content((8, 0), txt("leafs[]", size: 8pt), anchor: "north-west")
-  vals((8, -14), ("W", "b", "x"), 30, 18, paint: k => c.teal1)
+  vals((8, -14), ("W", "b", "x"), 30, 18, paint: c.teal1)
   content((8, -50), txt("nodes[]", size: 8pt), anchor: "north-west")
-  vals((8, -64), ("y", "z"), 30, 18, paint: k => c.blue1)
+  vals((8, -64), ("y", "z"), 30, 18, paint: c.blue1)
   content((8, -90), txt("tensor pointers only", size: 7.5pt), anchor: "north-west")
 
   // context
@@ -376,9 +326,9 @@
   let (ax, cw) = (70, 50)
   for i in range(5) { content((ax + (i + .5) * cw, -282), txt(str(i), size: 7pt), anchor: "south") }
   content((ax - 6, -294), txt("leafs[]", size: 8pt, fill: c.ink), anchor: "east")
-  vals((ax, -284), ([W#sub[2]], [W#sub[1]], [x], [b#sub[1]], [b#sub[2]]), cw, 20, paint: k => c.teal1)
+  vals((ax, -284), ([W#sub[2]], [W#sub[1]], [x], [b#sub[1]], [b#sub[2]]), cw, 20, paint: c.teal1)
   content((ax - 6, -320), txt("nodes[]", size: 8pt, fill: c.ink), anchor: "east")
-  vals((ax, -310), ([M#sub[1]], [M#sub[2]], [M#sub[3]], [M#sub[4]], [out]), cw, 20, paint: k => if k == 4 { c.orange1 } else { c.blue1 })
+  vals((ax, -310), ([M#sub[1]], [M#sub[2]], [M#sub[3]], [M#sub[4]], [out]), cw, 20, paint: (r, k) => if k == 4 { c.orange1 } else { c.blue1 })
   content((ax + 5 * cw + 12, -284), align(left, txt("ggml_build_forward_expand(gf, out)\nDFS from out, src[0] first:\nnodes in topological order,\nleafs in order of first visit", size: 7.5pt)), anchor: "north-west")
   let ly = -350
   legend(0, ly, "Leaf: weight or input, ready before compute", box-swatch(0, ly, c.teal1))
@@ -458,7 +408,7 @@
     hop(tx + tw / 2, dx + 8, 0, 18, color: c.blue)
   }
   content((xs.at(1).at(0) + 60, 16), txt("data = result + 1", size: 7.5pt, fill: c.blue), anchor: "south-west")
-  brace(0, 500, -sh - 4, txt("mem_size = ctx_size: every weight's size, summed by hand before loading", size: 8pt))
+  brace(0, 500, -sh - 4, body: txt("mem_size = ctx_size: every weight's size, summed by hand before loading", size: 8pt))
 
   // no_alloc = true
   let y2 = -84
@@ -652,8 +602,8 @@
   }
   let pitch = bw + 2
   content((0, 6), txt("Weights (a layer's position decides its backend)", size: 8.5pt, fill: c.ink, weight: 600), anchor: "south-west")
-  brace(0, 9 * pitch - 2, -bh - 4, txt("CPU buffer", size: 8pt, fill: c.ink, weight: 600))
-  brace(9 * pitch, 14 * pitch - 2, -bh - 4, txt("GPU buffer", size: 8pt, fill: c.blue, weight: 600))
+  brace(0, 9 * pitch - 2, -bh - 4, body: txt("CPU buffer", size: 8pt, fill: c.ink, weight: 600))
+  brace(9 * pitch, 14 * pitch - 2, -bh - 4, body: txt("GPU buffer", size: 8pt, fill: c.blue, weight: 600))
   content((9 * pitch - 1, -bh - 34), txt("i_gpu_first_layer = n_layer − n_gpu_layers = 8", size: 7.5pt), anchor: "north")
 
   // KV cache

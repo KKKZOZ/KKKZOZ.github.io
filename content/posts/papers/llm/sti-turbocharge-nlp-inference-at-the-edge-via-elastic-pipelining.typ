@@ -4,6 +4,7 @@
 #tola-meta((
   title: "STI Turbocharge NLP Inference at the Edge via Elastic Pipelining",
   date: "2025-08-25",
+  summary: "Notes on STI, an edge inference system that shards Transformer layers vertically across multiple quantization bitwidths and schedules stall-free I/O-compute pipelines via an accumulated I/O budget.",
   tags: ("ASPLOS-23", "LLM-Inference"),
 ))
 

@@ -120,8 +120,7 @@
 
   let y = -70
   _box((400, y), (548, y - h), [remote `backup` \ gitlab.com/user/repo.git], tone: "grey", name: "backup", size: 6.5pt)
-  line((55, -h - 2), (55, y - h / 2), (396, y - h / 2), stroke: (paint: c.muted, thickness: .7pt, dash: "dashed"),
-    mark: (end: "stealth", fill: c.muted, scale: .5))
+  arrow((55, -h - 2), (55, y - h / 2), (396, y - h / 2), color: c.muted, dash: "dashed")
   content((225, y - h / 2 + 4), txt([`git push backup main`：手动推送，upstream 不变], size: 6.5pt), anchor: "south")
   content((0, y - h - 12), txt([无参数的 `git push` / `git pull` 走 upstream。一个本地分支只有一个 upstream，remote 可以有多个。], size: 6.5pt), anchor: "north-west")
 })

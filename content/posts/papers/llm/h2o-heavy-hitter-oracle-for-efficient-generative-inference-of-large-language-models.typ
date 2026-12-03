@@ -4,6 +4,7 @@
 #tola-meta((
   title: "H2O Heavy-Hitter Oracle for Efficient Generative Inference of Large Language Models",
   date: "2025-08-21",
+  summary: "H2O evicts KV cache entries using cumulative local attention scores to retain heavy hitters and recent tokens, with an annotated walkthrough of its Llama attention masking code.",
   tags: ("NIPS-23", "KVCache"),
 ))
 

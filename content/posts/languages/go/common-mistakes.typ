@@ -3,6 +3,7 @@
 #tola-meta((
   title: "Common Golang Mistakes",
   date: "2025-04-23",
+  summary: "Notes on two Go pitfalls: sharing rand.Rand instances without locking causes data races, and package-level global variables leak state across unit tests in the same package.",
   tags: ("Dev",),
   weight: 10,
 ))

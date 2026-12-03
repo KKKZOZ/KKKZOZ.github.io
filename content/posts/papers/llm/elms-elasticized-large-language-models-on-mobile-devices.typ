@@ -4,6 +4,7 @@
 #tola-meta((
   title: "ELMS Elasticized Large Language Models On Mobile Devices",
   date: "2025-08-27",
+  summary: "ELMS reorders Transformer blocks by importance for pointer-based submodel switching, adds LoRA recovery, and uses a dual-head predictor to jointly prune prompts and models for mobile latency SLOs.",
   tags: ("arXiv-24", "LLM-Inference", "Edge-Devices"),
 ))
 

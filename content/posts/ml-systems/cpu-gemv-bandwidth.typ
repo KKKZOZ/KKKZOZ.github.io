@@ -4,7 +4,7 @@
 #import "/figures/cpu-gemv-bandwidth.typ" as fig
 
 #tola-meta((
-  title: "Decode GEMV on the CPU: Bandwidth, Compute or NUMA",
+  title: "Decode GEMV on the CPU",
   date: "2026-11-19",
   summary: "Decode GEMV on a Core Ultra 9, an M4 Pro and a dual-socket Xeon: how close each gets to its memory bandwidth, and what holds it back.",
   tags: ("LLM-Inference", "Hardware", "ggml"),

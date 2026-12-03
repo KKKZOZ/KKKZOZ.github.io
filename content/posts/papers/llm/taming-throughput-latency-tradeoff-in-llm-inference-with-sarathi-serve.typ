@@ -4,6 +4,7 @@
 #tola-meta((
   title: "Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve",
   date: "2025-11-01",
+  summary: "Sarathi-Serve splits prefill requests into chunks and fuses them into ongoing decode batches within a token budget, raising GPU compute utilization without stalling decode latency.",
   tags: ("OSDI-24", "LLM-Serving"),
 ))
 

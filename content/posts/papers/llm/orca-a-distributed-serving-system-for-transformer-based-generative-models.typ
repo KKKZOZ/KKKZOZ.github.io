@@ -4,6 +4,7 @@
 #tola-meta((
   title: "Orca A Distributed Serving System for Transformer-Based Generative Models",
   date: "2025-07-02",
+  summary: "Iteration-level scheduling and selective batching for generative LLM serving, allowing requests in different phases to batch across non-attention operations alongside pipelined multi-GPU execution with separated control and data planes.",
   tags: ("OSDI-22", "LLM-Inference", "Schedule"),
 ))
 

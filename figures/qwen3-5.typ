@@ -4,23 +4,13 @@
 // so it renders at true scale in the 760px column.
 
 #import "@tola-modules/nasapunk:0.0.0": cetz
-#import "@tola-modules/nasapunk:0.0.0": arrow, box-swatch, c, cells, legend, pill, txt
+#import "@tola-modules/nasapunk:0.0.0": arrow, box-swatch, c, card, cells, legend, pill, txt
 
 /// A circled operator: residual add or elementwise product.
 #let op(pos, sym) = {
   import cetz.draw: *
   circle(pos, radius: 7, fill: white, stroke: .7pt + c.ink)
   content(pos, txt(sym, size: 9pt, fill: c.ink, weight: 600))
-}
-
-/// A rectangle from `a` to `b` holding a few centred lines of text.
-#let block(a, b, lines, bg: c.blue1, edge: c.blue) = {
-  import cetz.draw: *
-  rect(a, b, fill: bg, stroke: .7pt + edge, radius: 3)
-  let (cx, cy) = ((a.at(0) + b.at(0)) / 2, (a.at(1) + b.at(1)) / 2)
-  for (i, l) in lines.enumerate() {
-    content((cx, cy + (lines.len() - 1) * 5.5 - i * 11), l)
-  }
 }
 
 // ============================================================================
@@ -198,7 +188,7 @@
   content((0, -30), txt("x", size: 10pt, fill: c.ink, weight: 700))
   arrow((6, -30), (12, -30), head: false)
   arrow((12, 15), (12, -90), head: false)
-  block((22, -10), (82, 40), (txt("q_proj", fill: c.ink, weight: 600),), bg: white)
+  card((22, -10), (82, 40), (txt("q_proj", fill: c.ink, weight: 600),), fill: white)
   arrow((12, 15), (22, 15))
   pill((52, -50), "k_proj", name: "kp")
   arrow((12, -50), "kp.west")
@@ -218,16 +208,16 @@
   arrow("kn.east", "kr.west")
   arrow("kr.east", (230, -50))
   arrow("vp.east", (230, -90))
-  block((230, -104), (300, -36), (txt("KV cache", fill: c.ink, weight: 600), txt("append", size: 7pt)), bg: c.orange1, edge: c.orange)
+  card((230, -104), (300, -36), (txt("KV cache", fill: c.ink, weight: 600), txt("append", size: 7pt)), fill: c.orange1, stroke: c.orange)
   content((265, -26), txt("cache: keys, values", size: 7pt, fill: c.orange))
   content((265, -114), txt("Nkv heads, grows with T", size: 7pt))
   arrow((300, -50), (320, -50))
   arrow((300, -90), (320, -90))
-  block((320, -104), (380, -36), (txt("repeat_kv", fill: c.ink, weight: 600),), bg: white)
+  card((320, -104), (380, -36), (txt("repeat_kv", fill: c.ink, weight: 600),), fill: white)
   content((350, -114), txt("Nkv → Nq", size: 7pt))
   arrow((380, -50), (400, -50))
   arrow((380, -90), (400, -90))
-  block((400, -104), (470, 12), (txt("causal", fill: c.ink, weight: 600), txt("attention", fill: c.ink, weight: 600), txt("SDPA / FA", size: 7pt)))
+  card((400, -104), (470, 12), (txt("causal", fill: c.ink, weight: 600), txt("attention", fill: c.ink, weight: 600), txt("SDPA / FA", size: 7pt)))
   // output gate
   op((495, -46), "×")
   arrow((470, -46), (488, -46))

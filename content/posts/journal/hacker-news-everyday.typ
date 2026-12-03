@@ -3,6 +3,7 @@
 #tola-meta((
   title: "Hacker News Everyday",
   date: "2025-08-13",
+  summary: "每日阅读 Hacker News 的链接与简评记录，包括家庭自托管 WireGuard 拓扑与 Claude Sonnet 4 百万上下文窗口。",
   tags: ("news",),
   draft: true,
   weight: 10,

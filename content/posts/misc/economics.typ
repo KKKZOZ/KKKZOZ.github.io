@@ -4,6 +4,7 @@
 #tola-meta((
   title: "Economics",
   date: "2025-03-06",
+  summary: "Introductory finance notes defining securities, market indexes, index funds, and portfolios, and comparing stocks with bonds across ownership, risk, and income.",
   tags: ("Dev",),
   draft: true,
   weight: 10,

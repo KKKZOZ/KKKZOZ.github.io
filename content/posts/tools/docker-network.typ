@@ -5,6 +5,7 @@
 #tola-meta((
   title: "Docker Network Introduction",
   date: "2025-03-29",
+  summary: "Covers Docker default and user-defined bridge networks, DNS-based service discovery, Compose networking, and port mapping between containers and the host.",
   tags: ("Dev",),
   weight: 10,
 ))

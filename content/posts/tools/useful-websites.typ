@@ -4,6 +4,7 @@
 #tola-meta((
   title: "Useful Websites and Extensions",
   date: "2025-05-19",
+  summary: "A curated list of utility websites, developer references, GitHub Copilot and Gemini API docs, and Chrome extensions for reading, PDF export, and web UI cleanup.",
   tags: ("Dev",),
   weight: 10,
 ))

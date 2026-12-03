@@ -4,6 +4,7 @@
 #tola-meta((
   title: "Ring Attention with Blockwise Transformers for Near-Infinite Context",
   date: "2025-08-17",
+  summary: "Ring Attention scales sequence length across devices by combining Blockwise Parallel Transformers with ring-style KV block rotation, overlapping communication with local attention via lazy softmax.",
   tags: ("arXiv-23", "Sequence-Parallelism"),
 ))
 

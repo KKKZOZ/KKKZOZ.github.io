@@ -4,6 +4,7 @@
 #tola-meta((
   title: "[100 Mistakes in Golang 06] Chapter 6",
   date: "2025-03-04",
+  summary: "Notes on Go functions and methods covering value versus pointer receivers, named result parameters, returning typed nil pointers as interfaces, and immediate evaluation of defer arguments and receivers.",
   tags: ("Reading Note", "100 Mistakes in Golang"),
   weight: 10,
   series: "100 Mistakes in Golang",

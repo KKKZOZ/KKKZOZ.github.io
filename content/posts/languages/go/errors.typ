@@ -4,6 +4,7 @@
 #tola-meta((
   title: "Handling Golang Errors",
   date: "2025-02-04",
+  summary: "Practical examples of Go error handling, covering wrapping with fmt.Errorf, inspecting error chains with errors.Unwrap, errors.Is, and errors.As, and combining multiple errors via errors.Join.",
   tags: ("Dev",),
   weight: 10,
 ))

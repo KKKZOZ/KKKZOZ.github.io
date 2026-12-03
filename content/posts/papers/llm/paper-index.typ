@@ -3,6 +3,7 @@
 #tola-meta((
   title: "LLM Inference Papers Index",
   date: "2025-07-28",
+  summary: "Chronological index of LLM inference reading notes organized by week across 2025 and 2026, linking papers on speculative decoding, sparse attention, quantization, edge serving, and distributed systems.",
 ))
 
 #quote(block: true)[

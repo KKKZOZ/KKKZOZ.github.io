@@ -5,6 +5,7 @@
 #tola-meta((
   title: "CLI & Server Notes",
   date: "2025-04-17",
+  summary: "Unix 命令行与服务器运维笔记，涵盖 Shell 配置与进程替换、SSH 与 PTY 原理、Docker 操作与镜像迁移、uv 及常用工具实践。",
   updated: "2026-11-02",
   tags: ("Dev",),
   weight: 10,

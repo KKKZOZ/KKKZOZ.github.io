@@ -3,6 +3,7 @@
 #tola-meta((
   title: "Efficient Function-as-a-Service for Large Language Models with TIDAL",
   date: "2025-06-30",
+  summary: "TIDAL cuts serverless LLM GPU cold-start latency by tracing weight execution paths into adaptive templates, preloading GPU kernels, forking static states, and overlapping host-to-GPU transfers with inference.",
   tags: ("arXiv-25", "Serverless", "LLM-Inference"),
   draft: true,
 ))

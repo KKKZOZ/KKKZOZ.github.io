@@ -4,17 +4,10 @@
 // wide, so it renders at true scale in the 760px column.
 
 #import "@tola-modules/nasapunk:0.0.0": cetz
-#import "@tola-modules/nasapunk:0.0.0": arrow, box-swatch, c, legend, pill, tag, txt
+#import "@tola-modules/nasapunk:0.0.0": arrow, box-swatch, c, card, legend, pill, tag, txt
 
-/// A rectangle from `a` to `b` holding a few centred lines of text.
-#let block(a, b, lines, bg: c.blue1, edge: c.blue) = {
-  import cetz.draw: *
-  rect(a, b, fill: bg, stroke: .7pt + edge, radius: 3)
-  let (cx, cy) = ((a.at(0) + b.at(0)) / 2, (a.at(1) + b.at(1)) / 2)
-  for (i, l) in lines.enumerate() {
-    content((cx, cy + (lines.len() - 1) * 6 - i * 12), l)
-  }
-}
+/// The theme's card, with lines 12pt apart.
+#let card = card.with(pitch: 12)
 
 // ============================================================================
 // Kernel caching
@@ -64,7 +57,7 @@
   for (i, title, map, bg, edge) in caches {
     let y = -i * 36
     arrow("r" + str(i) + ".east", (270, y), dash: "dashed", head: false)
-    block((270, y - 15), (510, y + 15), (txt(title, fill: c.ink, weight: 600), txt(map, size: 7pt)), bg: bg, edge: edge)
+    card((270, y - 15), (510, y + 15), (txt(title, fill: c.ink, weight: 600), txt(map, size: 7pt)), fill: bg, stroke: edge)
   }
   content((270, -200), txt("lookup order L3 → L2 → L1: a hit skips all the work below it", style: "italic"))
 })
@@ -79,7 +72,7 @@
   for b in range(3) {
     for (k, name) in ("attention_norm", "ffn_norm").enumerate() {
       let y = 150 - (b * 2 + k) * 30
-      block((0, y), (116, y + 24), (txt("B" + str(b) + " · " + name, fill: c.ink),), bg: white)
+      card((0, y), (116, y + 24), (txt("B" + str(b) + " · " + name, fill: c.ink),), fill: white)
       rect((120, y + 12), (148, y + 24), fill: c.orange1, stroke: .5pt + c.orange)
       content((134, y + 18), txt("128", size: 6.5pt, fill: c.ink))
       rect((120, y), (148, y + 12), fill: c.teal1, stroke: .5pt + c.teal)
@@ -88,15 +81,15 @@
       arrow((148, y + 6), (240, dy), color: c.teal, w: .5pt, head: false)
     }
   }
-  block((240, py - 15), (336, py + 15), (txt("JITImpl P", fill: c.ink, weight: 600),), bg: c.orange1, edge: c.orange)
+  card((240, py - 15), (336, py + 15), (txt("JITImpl P", fill: c.ink, weight: 600),), fill: c.orange1, stroke: c.orange)
   content((288, py - 25), txt("(128, 4096, 1e-5, bf16)", size: 6.5pt))
-  block((240, dy - 15), (336, dy + 15), (txt("JITImpl D", fill: c.ink, weight: 600),), bg: c.teal1, edge: c.teal)
+  card((240, dy - 15), (336, dy + 15), (txt("JITImpl D", fill: c.ink, weight: 600),), fill: c.teal1, stroke: c.teal)
   content((288, dy - 25), txt("(1, 4096, 1e-5, bf16)", size: 6.5pt))
   arrow((336, py), (380, py))
-  block((380, py - 15), (476, py + 15), (txt("JITKernel P", fill: c.ink, weight: 600),), bg: c.orange1, edge: c.orange)
+  card((380, py - 15), (476, py + 15), (txt("JITKernel P", fill: c.ink, weight: 600),), fill: c.orange1, stroke: c.orange)
   content((428, py - 25), txt("CUDA for config P", size: 6.5pt))
   arrow((336, dy), (380, dy))
-  block((380, dy - 15), (476, dy + 15), (txt("JITKernel D", fill: c.ink, weight: 600),), bg: c.teal1, edge: c.teal)
+  card((380, dy - 15), (476, dy + 15), (txt("JITKernel D", fill: c.ink, weight: 600),), fill: c.teal1, stroke: c.teal)
   content((428, dy - 25), txt("CUDA for config D", size: 6.5pt))
   legend(0, -18, "prefill · M = 128", box-swatch(0, -18, c.orange1, stroke: .5pt + c.orange))
   legend(140, -18, "decode · M = 1", box-swatch(140, -18, c.teal1, stroke: .5pt + c.teal))
@@ -109,9 +102,9 @@
 /// One global custom op; instance_key finds the calling Op again.
 #let fig-instance-registry() = cetz.canvas(length: 1pt, {
   import cetz.draw: *
-  block((0, 70), (116, 104), (txt("op1", fill: c.ink, weight: 600), txt("N=2048, eps=1e-6", size: 7pt)), bg: white)
-  block((0, 10), (116, 44), (txt("op2", fill: c.ink, weight: 600), txt("N=4096, eps=1e-5", size: 7pt)), bg: white)
-  block((190, 30), (350, 84), (txt("tilelang_ops::rms_norm", fill: c.ink, weight: 600), txt("(x, weight, instance_key)", size: 7pt)))
+  card((0, 70), (116, 104), (txt("op1", fill: c.ink, weight: 600), txt("N=2048, eps=1e-6", size: 7pt)), fill: white)
+  card((0, 10), (116, 44), (txt("op2", fill: c.ink, weight: 600), txt("N=4096, eps=1e-5", size: 7pt)), fill: white)
+  card((190, 30), (350, 84), (txt("tilelang_ops::rms_norm", fill: c.ink, weight: 600), txt("(x, weight, instance_key)", size: 7pt)))
   content((270, 96), txt("one global Dispatcher op, no self", size: 7pt))
   arrow((116, 87), (190, 66))
   content((150, 90), txt("\"140001\"", size: 7pt, fill: c.orange))
@@ -119,7 +112,7 @@
   content((150, 24), txt("\"140002\"", size: 7pt, fill: c.orange))
   arrow((350, 57), (414, 57))
   content((382, 66), txt("get_instance", size: 7pt))
-  block((414, 22), (534, 92), (txt("registry", fill: c.ink, weight: 600), txt("\"140001\" → op1", fill: c.ink), txt("\"140002\" → op2", fill: c.ink)), bg: c.orange1, edge: c.orange)
+  card((414, 22), (534, 92), (txt("registry", fill: c.ink, weight: 600), txt("\"140001\" → op1", fill: c.ink), txt("\"140002\" → op2", fill: c.ink)), fill: c.orange1, stroke: c.orange)
   arrow((474, 22), (474, -14))
   pill((474, -24), "op._eager_forward(x, weight)", tone: "teal")
   content((474, -44), txt("the Op's own caches, then the kernel", size: 7pt))

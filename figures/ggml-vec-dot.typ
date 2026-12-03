@@ -6,31 +6,25 @@
 // Text is 8–10pt so the figures read at the size of the body text.
 
 #import "@tola-modules/nasapunk:0.0.0": cetz
-#import "@tola-modules/nasapunk:0.0.0": arrow, box-swatch, c, legend, pill
+#import "@tola-modules/nasapunk:0.0.0": arrow, box-swatch, brace, c, cells, lanes, legend, pill, tag, txt, x-grid
 #import "/figures/ggml-vec-dot-trace.typ": trace
 
 // ============================================================================
 // Shared pieces
 // ============================================================================
 
-#let txt(body, size: 9pt, fill: c.muted, weight: 400, style: "normal") = text(
-  size: size, fill: fill, weight: weight, style: style, body,
-)
-#let head(body, fill: c.ink) = text(size: 9pt, weight: 700, tracking: .6pt, fill: fill, upper(body))
-#let num(v) = if v < 0 { "−" + str(-v) } else { str(v) }
+#let txt = txt.with(size: 9pt)
+#let head = tag.with(fill: c.ink, size: 9pt, weight: 700, tracking: .6pt)
 
 /// Thread colours for up to 4 threads.
 #let tc = (c.blue, c.orange, c.teal, c.ink)
 
+/// `lanes` rows for threads 0..n: each item whose first field is the thread
+/// becomes the span `span(item)` in that thread's lane.
+#let by-thread(items, n, span, name: t => "t" + str(t)) = range(n).map(t => (name(t), items.filter(i => i.at(0) == t).map(span)))
+
 /// A row of labelled cells; `o` is the top-left corner.
-#let vals(o, labels, w, h, paint: k => c.grey1, size: 9pt, ink: k => c.ink, weight: 400) = {
-  import cetz.draw: *
-  let (x, y) = o
-  for (k, body) in labels.enumerate() {
-    rect((x + k * w, y), (x + (k + 1) * w, y - h), fill: paint(k), stroke: .6pt + white)
-    content((x + (k + .5) * w, y - h / 2), txt(body, size: size, fill: ink(k), weight: weight))
-  }
-}
+#let vals(o, labels, w, h, ..args) = cells(o, 1, labels.len(), w, h, labels: (labels,), gap: .6pt, size: 9pt, ..args)
 
 /// A row label right-aligned at x: a name and, optionally, a muted note under it.
 #let row-label(x, y, name, note: none) = {
@@ -44,11 +38,7 @@
 }
 
 /// A bracket under x0..x1 at height y, pointing down.
-#let brace(x0, x1, y, color: c.line) = {
-  import cetz.draw: *
-  line((x0 + 1, y), (x0 + 1, y - 4), (x1 - 1, y - 4), (x1 - 1, y), stroke: .7pt + color)
-  line(((x0 + x1) / 2, y - 4), ((x0 + x1) / 2, y - 9), stroke: .7pt + color)
-}
+#let brace = brace.with(inset: 1, tip: true)
 
 #let dotted = (paint: c.line, thickness: .5pt, dash: "dotted")
 
@@ -159,12 +149,10 @@
   for j in range(n) {
     let on = j in hl
     content((cx(j), yi), txt(str(j), size: 8pt, fill: if on { c.ink } else { c.muted }, weight: if on { 700 } else { 400 }))
-    rect((x0 + j * cw, ys), (x0 + (j + 1) * cw, ys - rh), fill: if on { c.blue2 } else { c.blue1 }, stroke: .6pt + white)
-    rect((x0 + j * cw, ys - rh), (x0 + (j + 1) * cw, ys - 2 * rh), fill: if on { c.orange2 } else { c.orange1 }, stroke: .6pt + white)
-    let ink = if on { c.ink } else { c.muted }
-    content((cx(j), ys - rh / 2), txt(str(s.at(j)), size: 9pt, fill: ink, weight: if on { 700 } else { 400 }))
-    content((cx(j), ys - 1.5 * rh), txt(str(m.at(j)), size: 9pt, fill: ink, weight: if on { 700 } else { 400 }))
   }
+  cells((x0, ys), 2, n, cw, rh, gap: .6pt, size: 9pt, labels: (s, m),
+    paint: (r, j) => if j in hl { (c.blue2, c.orange2).at(r) } else { (c.blue1, c.orange1).at(r) },
+    ink: (r, j) => if j in hl { c.ink } else { c.muted }, weight: (r, j) => if j in hl { 700 } else { 400 })
   content((x0 - 6, yi), txt("group j", size: 8pt), anchor: "east")
   content((x0 - 6, ys - rh / 2), txt($s_j$, fill: c.blue, weight: 700), anchor: "east")
   content((x0 - 6, ys - 1.5 * rh), txt($m_j$, fill: c.orange, weight: 700), anchor: "east")
@@ -368,8 +356,8 @@
   content((x0 + 8 * cw, 4), txt("qs[0] … qs[15]: high nibble │ low nibble", size: 8.5pt), anchor: "south")
 
   let (yl, yh) = (-44, -66)
-  vals((x0, yl), q-lo.map(num), cw, h, paint: k => c.blue1)
-  vals((x0, yh), q-hi.map(num), cw, h, paint: k => c.orange1)
+  vals((x0, yl), q-lo.map(str), cw, h, paint: c.blue1)
+  vals((x0, yh), q-hi.map(str), cw, h, paint: c.orange1)
   row-label(x0 - 8, yl - h / 2, "elems 0–15", note: "low nibble − 8")
   row-label(x0 - 8, yh - h / 2, "elems 16–31", note: "high nibble − 8")
 
@@ -378,8 +366,8 @@
   rect((x0 - 46, yq), (x0 - 6, yq - 2 * h - 2), fill: c.ink, stroke: none)
   content((x0 - 26, yq - h / 2 - 2), txt("d", fill: white, weight: 700))
   content((x0 - 26, yq - 1.5 * h), txt("0.0077", size: 7pt, fill: white))
-  vals((x0, yq), q-x.slice(0, 16).map(num), cw, h, paint: k => c.teal1, size: 8.5pt)
-  vals((x0, yq - h - 2), q-x.slice(16).map(num), cw, h, paint: k => c.teal1, size: 8.5pt)
+  vals((x0, yq), q-x.slice(0, 16).map(str), cw, h, paint: c.teal1, size: 8.5pt)
+  vals((x0, yq - h - 2), q-x.slice(16).map(str), cw, h, paint: c.teal1, size: 8.5pt)
   content((x0 - 52, yq - h / 2), txt("0–15", fill: c.ink), anchor: "east")
   content((x0 - 52, yq - 1.5 * h - 2), txt("16–31", fill: c.ink), anchor: "east")
 
@@ -393,14 +381,14 @@
   let (x0, cw, h) = (150, 25, 18)
   let rows = (
     (0, "vld1q_u8(x->qs)", "16 bytes", qs-hex, c.grey1),
-    (-46, "& 0x0F, − 8", "elems 0–15", q-lo.map(num), c.blue1),
-    (-66, "vld1q_s8(y->qs)", "elems 0–15", q-x.slice(0, 16).map(num), c.teal1),
-    (-104, ">> 4, − 8", "elems 16–31", q-hi.map(num), c.orange1),
-    (-124, "vld1q_s8(y->qs + 16)", "elems 16–31", q-x.slice(16).map(num), c.teal1),
+    (-46, "& 0x0F, − 8", "elems 0–15", q-lo.map(str), c.blue1),
+    (-66, "vld1q_s8(y->qs)", "elems 0–15", q-x.slice(0, 16).map(str), c.teal1),
+    (-104, ">> 4, − 8", "elems 16–31", q-hi.map(str), c.orange1),
+    (-124, "vld1q_s8(y->qs + 16)", "elems 16–31", q-x.slice(16).map(str), c.teal1),
   )
   for (y, l, sub, body, fill) in rows {
     row-label(x0 - 8, y - h / 2, l, note: sub)
-    vals((x0, y), body, cw, h, paint: k => fill, size: 8.5pt)
+    vals((x0, y), body, cw, h, paint: fill, size: 8.5pt)
   }
   for g in range(5) {
     let x = x0 + g * 4 * cw
@@ -419,12 +407,12 @@
   let s = (-633, 1111, 1017, -1333)
   let yi = yl - 12
   row-label(x0 - 8, yi - h / 2, "int32x4", note: "8 products per lane")
-  vals((x0, yi), range(4).map(l => num(lo.at(l)) + " + " + num(hi.at(l)) + " = " + num(s.at(l))), 4 * cw, h, paint: k => c.teal2, size: 8.5pt)
+  vals((x0, yi), range(4).map(l => str(lo.at(l)) + " + " + str(hi.at(l)) + " = " + str(s.at(l))), 4 * cw, h, paint: c.teal2, size: 8.5pt)
   let yf = yi - 48
   arrow((x0 + 8 * cw, yi - h - 1), (x0 + 8 * cw, yf + 1), color: c.line)
   content((x0 + 8 * cw + 6, yi - h - 6), txt("to float, × d_w · d_x, add to sumv0", size: 8.5pt), anchor: "north-west")
   row-label(x0 - 8, yf - h / 2, "float32x4", note: "sumv0 += …")
-  vals((x0, yf), ("0.5984", "−1.0503", "−0.9614", "1.2601"), 4 * cw, h, paint: k => c.blue2, size: 8.5pt)
+  vals((x0, yf), ("0.5984", "−1.0503", "−0.9614", "1.2601"), 4 * cw, h, paint: c.blue2, size: 8.5pt)
   content((x0 + 16 * cw, yf - h - 4), txt("the 4 lanes are only added together when the row ends", size: 8.5pt), anchor: "north-east")
 })
 
@@ -575,35 +563,22 @@
   let tr = trace.at("4")
   let (x0, s, lh, lg) = (40, 1.45, 15, 5)
   let tx(t) = x0 + t * s
-  let lane(y, t) = (y - t * (lh + lg), y - t * (lh + lg) - lh)
+  let lane(y, rows, ..args) = lanes(rows, tx, y: y, h: lh, pitch: lh + lg, size: 9pt, ..args)
   let yp = -22
   let yr = yp - 4 * (lh + lg) - 30
-  for t in range(0, 351, step: 50) {
-    line((tx(t), 4), (tx(t), yr - 4 * (lh + lg)), stroke: (paint: c.grey2, thickness: .4pt))
-    content((tx(t), 6), txt(str(t), size: 8pt), anchor: "south")
-  }
+  x-grid(range(0, 351, step: 50), tx, yr - 4 * (lh + lg), 4, stroke: .4pt + c.grey2, size: 8pt, fill: c.muted)
   content((x0 - 8, 6), txt("µs", size: 8pt), anchor: "south-east")
 
   content((0, yp + 10), head("vec_dot path"), anchor: "west")
-  for t in range(4) {
-    let (a, b) = lane(yp - 2, t)
-    content((x0 - 8, (a + b) / 2), txt("t" + str(t), fill: c.ink), anchor: "east")
-  }
-  for (ith, ch, s0, s1) in tr.chunks {
-    let (a, b) = lane(yp - 2, ith)
-    rect((tx(s0), a), (tx(s1), b), fill: tc.at(ith), stroke: .4pt + white)
-  }
+  lane(yp - 2, by-thread(tr.chunks, 4, ((ith, ch, s0, s1)) => (s0, s1, tc.at(ith))), stroke: .4pt + white)
   let pe = tr.plain-us
   line((tx(pe), yp), (tx(pe), yp - 4 * (lh + lg)), stroke: 1pt + c.orange)
   content((tx(pe) + 4, yp - 2 * (lh + lg)), txt(str(pe) + " µs", fill: c.orange, weight: 700), anchor: "west")
 
   content((0, yr + 10), head("repack path"), anchor: "west")
-  for (ith, a0, b0, s0, s1) in tr.rows {
-    let (a, b) = lane(yr - 2, ith)
-    content((x0 - 8, (a + b) / 2), txt("t" + str(ith), fill: c.ink), anchor: "east")
-    rect((tx(s0), a), (tx(s1), b), fill: tc.at(ith), stroke: none)
-    content((tx(s0) + 6, (a + b) / 2), txt("rows " + str(a0) + "–" + str(b0 - 1), size: 8.5pt, fill: white, weight: 600), anchor: "west")
-  }
+  lane(yr - 2, by-thread(tr.rows, 4, ((ith, a0, b0, s0, s1)) => (
+    s0, s1, tc.at(ith), txt("rows " + str(a0) + "–" + str(b0 - 1), size: 8.5pt, fill: white, weight: 600),
+  )), stroke: none, anchor: "west", inset: 6)
   let re = tr.repack-us
   line((tx(re), yr), (tx(re), yr - 4 * (lh + lg)), stroke: 1pt + c.orange)
   content((tx(re) + 4, yr - 2 * (lh + lg)), txt(str(re) + " µs", fill: c.orange, weight: 700), anchor: "west")
@@ -675,36 +650,22 @@
   let tr = trace.at("14")
   let (x0, s, lh, lg) = (24, 1.9, 10, 3)
   let tx(t) = x0 + t * s
-  let lane(y, t) = (y - t * (lh + lg), y - t * (lh + lg) - lh)
+  let lane(y, rows, ..args) = lanes(rows, tx, y: y, h: lh, pitch: lh + lg, gap: 5, ..args)
   let H = 14 * (lh + lg)
   let yp = -22
   let yr = yp - H - 30
-  for t in range(0, 241, step: 40) {
-    line((tx(t), 4), (tx(t), yr - H), stroke: (paint: c.grey2, thickness: .4pt))
-    content((tx(t), 6), txt(str(t), size: 8pt), anchor: "south")
-  }
+  x-grid(range(0, 241, step: 40), tx, yr - H, 4, stroke: .4pt + c.grey2, size: 8pt, fill: c.muted)
   content((x0 - 5, 6), txt("µs", size: 8pt), anchor: "south-east")
 
   content((0, yp + 10), head("vec_dot path · chunks handed out at run time"), anchor: "west")
-  for (ith, ch, s0, s1) in tr.chunks {
-    let (a, b) = lane(yp - 2, ith)
-    rect((tx(s0), a), (tx(s1), b), fill: if s1 - s0 > 12 { c.orange } else { c.blue }, stroke: .4pt + white)
-  }
-  for t in range(14) {
-    let (a, b) = lane(yp - 2, t)
-    content((x0 - 5, (a + b) / 2), txt(str(t), size: 7.5pt, fill: c.ink), anchor: "east")
-  }
+  lane(yp - 2, by-thread(tr.chunks, 14, ((ith, ch, s0, s1)) => (s0, s1, if s1 - s0 > 12 { c.orange } else { c.blue }), name: str), stroke: .4pt + white)
   let pe = tr.plain-us
   line((tx(pe), yp), (tx(pe), yp - H), stroke: 1pt + c.ink)
   content((tx(pe) + 6, yp - H / 2), align(left, txt(str(pe) + " µs\nslow threads simply\ntake fewer chunks:\n6–7 vs 16–17", size: 8.5pt, fill: c.ink)), anchor: "west")
 
   content((0, yr + 10), head("repack path · rows fixed up front"), anchor: "west")
   let fast = calc.min(..tr.rows.map(r => r.at(4) - r.at(3)))
-  for (ith, a0, b0, s0, s1) in tr.rows {
-    let (a, b) = lane(yr - 2, ith)
-    rect((tx(s0), a), (tx(s1), b), fill: if s1 - s0 > 1.3 * fast { c.orange } else { c.blue }, stroke: none)
-    content((x0 - 5, (a + b) / 2), txt(str(ith), size: 7.5pt, fill: c.ink), anchor: "east")
-  }
+  lane(yr - 2, by-thread(tr.rows, 14, ((ith, a0, b0, s0, s1)) => (s0, s1, if s1 - s0 > 1.3 * fast { c.orange } else { c.blue }), name: str), stroke: none)
   let re = tr.repack-us
   line((tx(re), yr), (tx(re), yr - H), stroke: 1pt + c.ink)
   content((tx(re) + 6, yr - H / 2), align(left, txt(str(re) + " µs\nevery thread has 1/14\nof the rows; the op\nwaits for the slowest", size: 8.5pt, fill: c.ink)), anchor: "west")

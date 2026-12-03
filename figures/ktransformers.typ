@@ -1,31 +1,31 @@
 // Figures for content/posts/papers/llm/ktransformers-deep-dive.typ, ported from
-// the KTransformers slides. Colours are restricted to the ones that
-// assets/styles/site.css maps to night values, so every figure follows the
-// day / night switch.
+// the KTransformers slides. Every colour is a palette entry (the theme's, or
+// the site's `sand` and `blue-mid` from tola.toml), so every figure follows
+// the day / night switch. The slide-era names are kept as aliases.
 // Import: #import "/figures/ktransformers.typ": diagram
 
 #import "@preview/cetz:0.5.2"
-#import "@tola-modules/nasapunk:0.0.0": cetz
+#import "@tola-modules/nasapunk:0.0.0": c, cetz, palette
 #let svg-frame = cetz.svg-frame
 
-#let c-teal = rgb("#DCEAE6")
-#let c-teal2 = rgb("#95BFB6")
-#let c-sand = rgb("#F5E6CB")
-#let c-sand2 = rgb("#DEBBA6")
-#let c-panel = rgb("#D2E2E7")
-#let c-gray = rgb("#F0F3F2")
-#let c-grey2 = rgb("#C9D0CE")
-#let c-blue = rgb("#286379")
-#let c-blue1 = rgb("#E1ECEF")
-#let c-blue1b = rgb("#D2E2E7")
-#let c-blue2 = rgb("#A3C3CE")
-#let c-brown = rgb("#8A5B13")
-#let c-orange = rgb("#CB4B22")
-#let c-orange2 = rgb("#EBB39B")
-#let c-tint = rgb("#FBECE3")
-#let c-red = rgb("#A73434")
-#let c-muted = rgb("#65716F")
-#let c-rule = rgb("#C5C9BE")
+#let c-teal = c.teal1
+#let c-teal2 = c.teal2
+#let c-sand = palette.sand
+#let c-sand2 = palette.accent-line
+#let c-panel = palette.blue-mid
+#let c-gray = palette.code-bg
+#let c-grey2 = c.grey2
+#let c-blue = c.blue
+#let c-blue1 = c.blue1
+#let c-blue1b = palette.blue-mid
+#let c-blue2 = c.blue2
+#let c-brown = palette.warning
+#let c-orange = c.orange
+#let c-orange2 = c.orange2
+#let c-tint = c.orange1
+#let c-red = c.danger
+#let c-muted = c.muted
+#let c-rule = palette.rule
 
 #let figs = (
   "tile-layout": cetz.canvas(length: 1pt, {

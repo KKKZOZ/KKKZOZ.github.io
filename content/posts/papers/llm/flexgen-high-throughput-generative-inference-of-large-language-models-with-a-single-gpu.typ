@@ -4,6 +4,7 @@
 #tola-meta((
   title: "FlexGen High-Throughput Generative Inference of Large Language Models with a Single GPU",
   date: "2025-07-25",
+  summary: "FlexGen maximizes single-GPU offloading throughput with a zig-zag batch schedule, linear-programming tensor placement across GPU, CPU, and disk, and 4-bit compression, alongside notes questioning missing compression ablations.",
   tags: ("ICML-23", "LLM-Inference", "Commodity-GPU"),
 ))
 

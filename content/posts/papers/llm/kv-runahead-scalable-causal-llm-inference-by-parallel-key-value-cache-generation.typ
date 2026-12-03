@@ -4,6 +4,7 @@
 #tola-meta((
   title: "KV-Runahead Scalable Causal LLM Inference by Parallel Key-Value Cache Generation",
   date: "2025-08-17",
+  summary: "KV-Runahead replaces all-gather synchronization in tensor sequence parallelism with causal point-to-point KV cache chaining and non-uniform context partitioning, cutting redundant upper-triangle dot products and communication volume.",
   tags: ("ICML-24", "Tensor-Parallelism"),
 ))
 

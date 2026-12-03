@@ -4,6 +4,7 @@
 #tola-meta((
   title: "A Survey on Efficient Inference for Large Language Models",
   date: "2025-07-20",
+  summary: "Notes on an LLM inference optimization survey spanning prefill and decode bottlenecks, data compression, quantization and pruning, FlashAttention, speculative decoding, KV cache management, continuous batching, and model parallelism.",
   tags: ("arXiv-24", "LLM-Inference", "Survey"),
 ))
 

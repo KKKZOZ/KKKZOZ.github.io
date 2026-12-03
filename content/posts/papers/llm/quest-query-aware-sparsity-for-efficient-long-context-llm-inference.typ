@@ -4,6 +4,7 @@
 #tola-meta((
   title: "Quest Query-Aware Sparsity for Efficient Long-Context LLM Inference",
   date: "2025-11-13",
+  summary: "Quest speeds up long-context decoding without evicting KV entries by tracking per-page min and max key bounds and selecting only top-k pages relevant to each query.",
   tags: ("ICML-24", "KVCache", "Long-Context", "sparse-attention"),
 ))
 

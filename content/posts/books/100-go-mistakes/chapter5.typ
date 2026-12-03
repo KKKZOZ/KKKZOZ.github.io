@@ -4,6 +4,7 @@
 #tola-meta((
   title: "[100 Mistakes in Golang 05] Chapter 5",
   date: "2025-03-03",
+  summary: "Notes on Go string handling covering byte length versus rune counts, accurate rune iteration with range, choosing strings.Builder in loops, and avoiding redundant string-to-byte conversions.",
   tags: ("Reading Note", "100 Mistakes in Golang"),
   weight: 10,
   series: "100 Mistakes in Golang",

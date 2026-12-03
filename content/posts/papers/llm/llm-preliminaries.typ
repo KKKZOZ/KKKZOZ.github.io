@@ -5,6 +5,7 @@
 #tola-meta((
   title: "LLM Preliminaries",
   date: "2025-08-04",
+  summary: "Reference notes on matrix multiplication views, MLP structure and tensor parallelism, per-tensor and per-group quantization, per-head KV cache layout, function calling with MCP, and device memory bandwidth.",
   tags: ("LLM-Inference",),
 ))
 

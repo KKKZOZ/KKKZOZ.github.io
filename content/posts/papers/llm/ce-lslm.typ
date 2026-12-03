@@ -3,6 +3,7 @@
 #tola-meta((
   title: "CE-LSLM",
   date: "2025-12-04",
+  summary: "CE-LSLM offloads deep-layer system prompt KV caches from a cloud LLM via static CKA/RSA layer mapping and dynamic attention-based dimension reduction, leaving user prompts and decoding on the edge SLM.",
   tags: ("LLM-Inference", "KVCache", "Edge-Devices", "Collaborative-Inference"),
   draft: true,
 ))

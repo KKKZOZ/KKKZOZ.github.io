@@ -8,7 +8,7 @@
 #import "@preview/cetz:0.5.2" as cz
 #import "@tola-modules/nasapunk:0.0.0": cetz
 #let svg-frame = cetz.svg-frame
-#import "@tola-modules/nasapunk:0.0.0": c
+#import "@tola-modules/nasapunk:0.0.0": c, hbars as kit-hbars
 #import "@tola-modules/nasapunk:0.0.0": palette
 
 #let c-blue = c.blue
@@ -32,23 +32,12 @@
 #let canvas(body) = cz.canvas(length: 1pt, body)
 #let panel-title(body) = text(12pt, weight: "bold", body)
 
-/// Horizontal bars: (label, value, fill, note); sx = pt per unit; `opt`
-/// draws the optimal latency as a dashed line.
-#let hbars(rows, sx, opt: none, opt-label: none) = canvas({
-  import cz.draw: *
-  let n = rows.len()
-  for (i, (label, v, color, note)) in rows.enumerate() {
-    let y = (n - 1 - i) * 24
-    content((-8, y + 9), text(12pt, label), anchor: "east")
-    rect((0, y), (v * sx, y + 18), fill: color, stroke: .6pt + c-muted)
-    content((v * sx + 5, y + 9), text(11pt, note), anchor: "west")
-  }
-  line((0, -4), (0, n * 24), stroke: .6pt + c-muted)
-  if opt != none {
-    line((opt * sx, -6), (opt * sx, n * 24 + 2), stroke: (paint: c-red, dash: "dashed", thickness: 1pt))
-    content((opt * sx, -15), text(10pt, weight: "bold", fill: c-red, opt-label))
-  }
-})
+/// The theme's horizontal bars at slide scale: (label, value, fill, note);
+/// sx = pt per unit; `ref` draws the optimal latency as a dashed line.
+#let hbars(rows, sx, ..args) = canvas(kit-hbars(
+  rows, sx, pitch: 24, h: 18, size: 12pt, note-size: 11pt, note-fill: c.ink,
+  stroke: .6pt + c-muted, axis: .6pt + c-muted, ..args,
+))
 
 // ============================================================================
 // Memory bandwidth
@@ -329,23 +318,34 @@
 #let u9-q2 = ((2, 18.6), (4, 26.9), (6, 34.3), (8, 38.4), (10, 46.8), (16, 61.3, 59.3, 63.2), (24, 65.4, 64.5, 66.3))
 #let u9-q4 = ((2, 17.2), (4, 25.2), (6, 34.7), (8, 38.0), (10, 46.3), (16, 59.9, 57.8, 62.0), (24, 64.5, 62.2, 66.8))
 
+/// The frame of a GB/s-against-threads chart, `sx` and `sy` points per
+/// thread and per GB/s: the first `p` threads (the P-cores) shaded, the axes,
+/// a dotted grid at `yt`, thread ticks at `xt` and the axis titles. `names`
+/// labels the shaded band and the rest.
+#let threads-frame(sx, sy, xmax, ymax, p, names, yt, xt, y-gap: 30) = {
+  import cz.draw: *
+  let band = (p + .5) * sx
+  rect((0, 0), (band, ymax * sy), fill: c-gray, stroke: none)
+  content((band / 2, 10), text(10pt, fill: c-muted, names.at(0)))
+  content(((band + xmax) / 2, 10), text(10pt, fill: c-muted, names.at(1)))
+  line((0, 0), (xmax, 0), stroke: .6pt + c-muted)
+  line((0, 0), (0, ymax * sy), stroke: .6pt + c-muted)
+  for t in yt {
+    line((0, t * sy), (xmax, t * sy), stroke: (paint: c-rule, dash: "dotted", thickness: .4pt))
+    content((-6, t * sy), text(10pt)[#t], anchor: "east")
+  }
+  for t in xt { content((t * sx, -11), text(10pt)[#t]) }
+  content((xmax / 2, -27), text(11pt, fill: c-muted)[threads])
+  content((-y-gap, ymax * sy / 2), text(11pt, fill: c-muted)[GB/s], angle: 90deg)
+}
+#let u9-frame(sx, sy, xmax, ymax, yt, xt) = threads-frame(sx, sy, xmax, ymax, 8, ([8 P-cores], [\+ E-cores]), yt, xt)
+
 #let u9-bw-chart(show-ggml) = canvas({
   import cz.draw: *
   let sx = 15
   let sy = 2.1
   let xmax = 25 * sx
-  rect((0, 0), (8.5 * sx, 82 * sy), fill: c-gray, stroke: none)
-  content((4.25 * sx, 10), text(10pt, fill: c-muted)[8 P-cores])
-  content((16.5 * sx, 10), text(10pt, fill: c-muted)[\+ E-cores])
-  line((0, 0), (xmax, 0), stroke: .6pt + c-muted)
-  line((0, 0), (0, 82 * sy), stroke: .6pt + c-muted)
-  for t in (20, 40, 60, 80) {
-    line((0, t * sy), (xmax, t * sy), stroke: (paint: c-rule, dash: "dotted", thickness: .4pt))
-    content((-6, t * sy), text(10pt)[#t], anchor: "east")
-  }
-  for t in (1, 2, 4, 6, 8, 10, 16, 24) { content((t * sx, -11), text(10pt)[#t]) }
-  content((12.5 * sx, -27), text(11pt, fill: c-muted)[threads])
-  content((-30, 41 * sy), text(11pt, fill: c-muted)[GB/s], angle: 90deg)
+  u9-frame(sx, sy, xmax, 82, (20, 40, 60, 80), (1, 2, 4, 6, 8, 10, 16, 24))
   line((0, 76.8 * sy), (xmax, 76.8 * sy), stroke: (paint: c-red, dash: "dashed", thickness: .9pt))
   content((xmax + 6, 76.8 * sy), text(10pt, fill: c-red)[DDR5-4800 peak 76.8], anchor: "west")
   line(..u9-probe.map(p => (p.at(0) * sx, p.at(1) * sy)), stroke: 1.2pt + c-blue)
@@ -552,18 +552,7 @@
   let sx = 12
   let sy = 1.6
   let xmax = 25 * sx
-  rect((0, 0), (8.5 * sx, 75 * sy), fill: c-gray, stroke: none)
-  content((4.25 * sx, 10), text(10pt, fill: c-muted)[8 P-cores])
-  content((16.75 * sx, 10), text(10pt, fill: c-muted)[\+ E-cores])
-  line((0, 0), (xmax, 0), stroke: .6pt + c-muted)
-  line((0, 0), (0, 75 * sy), stroke: .6pt + c-muted)
-  for t in (20, 40, 60) {
-    line((0, t * sy), (xmax, t * sy), stroke: (paint: c-rule, dash: "dotted", thickness: .4pt))
-    content((-6, t * sy), text(10pt)[#t], anchor: "east")
-  }
-  for t in (1, 4, 8, 12, 16, 20, 24) { content((t * sx, -11), text(10pt)[#t]) }
-  content((12.5 * sx, -27), text(11pt, fill: c-muted)[threads])
-  content((-30, 37 * sy), text(11pt, fill: c-muted)[GB/s], angle: 90deg)
+  u9-frame(sx, sy, xmax, 75, (20, 40, 60), (1, 4, 8, 12, 16, 20, 24))
   line((0, 67 * sy), (xmax, 67 * sy), stroke: (paint: c-blue, dash: "dashed", thickness: .9pt))
   content((xmax, 67 * sy + 9), text(10pt, fill: c-blue)[read ceiling 67], anchor: "east")
   // ggml Q2_K, same runs as the kernel chart (Q4_0 within 2 GB/s)
@@ -623,21 +612,9 @@
 #let m4-q4 = ((1, 25), (4, 87), (8, 175), (10, 207), (14, 223))
 #let m4-tmac = ((1, 30), (4, 102), (8, 187), (10, 201), (14, 214))
 
-#let m4-frame(sx, sy, xmax, ymax) = {
-  import cz.draw: *
-  rect((0, 0), (10.5 * sx, ymax * sy), fill: c-gray, stroke: none)
-  content((5.25 * sx, 10), text(10pt, fill: c-muted)[10 P-cores])
-  content((12.5 * sx, 10), text(10pt, fill: c-muted)[\+ 4 E])
-  line((0, 0), (xmax, 0), stroke: .6pt + c-muted)
-  line((0, 0), (0, ymax * sy), stroke: .6pt + c-muted)
-  for t in (50, 100, 150, 200, 250) {
-    line((0, t * sy), (xmax, t * sy), stroke: (paint: c-rule, dash: "dotted", thickness: .4pt))
-    content((-6, t * sy), text(10pt)[#t], anchor: "east")
-  }
-  for t in (1, 2, 4, 6, 8, 10, 12, 14) { content((t * sx, -11), text(10pt)[#t]) }
-  content((7.5 * sx, -27), text(11pt, fill: c-muted)[threads])
-  content((-32, ymax * sy / 2), text(11pt, fill: c-muted)[GB/s], angle: 90deg)
-}
+#let m4-frame(sx, sy, xmax, ymax) = threads-frame(
+  sx, sy, xmax, ymax, 10, ([10 P-cores], [\+ 4 E]), (50, 100, 150, 200, 250), (1, 2, 4, 6, 8, 10, 12, 14), y-gap: 32,
+)
 
 #let fig-m4-same-time() = fig(85%, canvas({
   import cz.draw: *
@@ -1002,6 +979,6 @@
     ([Local shards · dynamic queue per socket], 163.2, c-blue-l, [163]),
   ),
   0.3,
-  opt: 152.6,
-  opt-label: [optimal 153],
+  ref: 152.6,
+  ref-label: [optimal 153],
 ))

@@ -4,6 +4,7 @@
 #tola-meta((
   title: "Pass the Wall",
   date: "2025-03-30",
+  summary: "汇总 SSH 端口转发、Xray 与 FRP 容器代理、Docker daemon 代理、OpenWrt 旁路由设置及常用开发工具国内镜像配置。",
   tags: ("Dev",),
   weight: 10,
 ))

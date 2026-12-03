@@ -3,6 +3,7 @@
 #tola-meta((
   title: "CITER Collaborative Inference for Efficient Large Language Model Decoding with Token-Level Routing",
   date: "2025-12-02",
+  summary: "CITER routes LLM decoding token by token between a small and a large model using a trained router policy and tunable threshold to trade compute cost against accuracy.",
   tags: ("LLM-Inference", "Collaborative-Inference"),
   draft: true,
 ))

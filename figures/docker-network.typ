@@ -88,10 +88,10 @@
   arrow((126, -40), (204, -46), color: c.orange)
   arrow((224, -46), (246, -46), color: c.orange)
   arrow((126, -52), (204, -104), color: c.orange)
-  line((224, -104), (466, -104), (466, -68), stroke: .7pt + c.orange, mark: (end: "stealth", fill: c.orange, scale: .5))
+  arrow((224, -104), (466, -104), (466, -68), color: c.orange)
   content((300, -107), txt([宿主机：`postgres://localhost:8001`（HOST_PORT）], size: 6pt, fill: c.orange), anchor: "north-west")
 
   // container -> host
-  line((262, -68), (262, -134), (126, -134), stroke: (paint: c.teal, thickness: .7pt, dash: "dashed"), mark: (end: "stealth", fill: c.teal, scale: .5))
+  arrow((262, -68), (262, -134), (126, -134), color: c.teal, dash: "dashed")
   content((268, -134), txt([容器访问宿主机：`host.docker.internal`], size: 6pt, fill: c.teal), anchor: "west")
 })

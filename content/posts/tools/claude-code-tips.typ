@@ -4,6 +4,7 @@
 #tola-meta((
   title: "Claude Code Tips",
   date: "2025-09-10",
+  summary: "Practical workflow tips for Claude Code covering planning mode with Markdown plans, thinking keywords, mid-run steering, session resuming with claude -r, CLAUDE.md, and custom slash commands.",
   tags: ("Dev",),
   draft: true,
   weight: 10,

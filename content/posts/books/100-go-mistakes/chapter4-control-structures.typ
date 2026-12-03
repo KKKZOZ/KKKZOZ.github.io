@@ -4,6 +4,7 @@
 #tola-meta((
   title: "[100 Mistakes in Golang 04] Chapter 4",
   date: "2025-02-20",
+  summary: "Notes on Go control-structure pitfalls in range loops and break statements, including element copying, single-time expression evaluation, reusing loop variable addresses, and breaking to labels.",
   tags: ("Reading Note", "100 Mistakes in Golang"),
   weight: 10,
   series: "100 Mistakes in Golang",

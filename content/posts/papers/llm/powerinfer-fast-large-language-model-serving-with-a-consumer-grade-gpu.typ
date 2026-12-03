@@ -4,6 +4,7 @@
 #tola-meta((
   title: "PowerInfer Fast Large Language Model Serving with a Consumer-grade GPU",
   date: "2025-07-28",
+  summary: "PowerInfer serves LLMs on consumer GPUs by exploiting power-law activation locality, keeping frequently activated hot neurons on the GPU while computing cold neurons on the CPU via online predictors.",
   tags: ("SOSP-24", "LLM-Inference", "Commodity-GPU"),
 ))
 

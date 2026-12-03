@@ -4,6 +4,7 @@
 #tola-meta((
   title: "VS Code Essentials",
   date: "2025-08-06",
+  summary: "说明 VS Code 工作区与 Profile 的区别、四级设置优先级，以及 settings、tasks 和 launch 三个配置文件的分工与联动。",
   tags: ("Dev",),
   weight: 10,
 ))

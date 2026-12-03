@@ -4,6 +4,7 @@
 #tola-meta((
   title: "Striped Attention Faster Ring Attention for Causal Transformers",
   date: "2025-08-17",
+  summary: "Notes on Striped Attention, which fixes causal-mask workload imbalance in Ring Attention by striping tokens round-robin across devices, illustrated with a three-device tile example.",
   tags: ("arXiv-24", "Tensor-Parallelism"),
 ))
 

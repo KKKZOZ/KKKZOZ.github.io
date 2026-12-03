@@ -4,6 +4,7 @@
 #tola-meta((
   title: "Using Rust",
   date: "2025-03-26",
+  summary: "记录 Rust 开发中的临时字符串悬垂引用、泛型单态化静态分发、线程池任务 trait 约束、内部可变性、客户端代码重构及模块树机制。",
   tags: ("Rust",),
   weight: 10,
 ))

@@ -4,6 +4,7 @@
 #tola-meta((
   title: "A dynamic parallel method for performance optimization on hybrid CPUs",
   date: "2025-11-11",
+  summary: "Notes on dynamic parallel scheduling for AI inference on hybrid CPUs, splitting tasks across P-cores and E-cores using per-ISA performance ratios updated from measured thread execution times.",
   tags: ("arXiv-24",),
 ))
 

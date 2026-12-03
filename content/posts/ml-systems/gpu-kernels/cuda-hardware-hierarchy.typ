@@ -4,7 +4,7 @@
 #import "/figures/cuda-hardware-hierarchy.typ" as fig
 
 #tola-meta((
-  title: "CUDA Hardware Hierarchy: From SMs to Lanes",
+  title: "CUDA Hardware Hierarchy",
   date: "2026-11-16",
   summary: "Where the threads of one CUDA launch run on an RTX A6000, where their data lives, and why some memory access patterns are slow.",
   tags: ("GPU", "CUDA", "Hardware"),

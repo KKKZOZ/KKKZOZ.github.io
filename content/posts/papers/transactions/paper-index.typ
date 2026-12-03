@@ -3,6 +3,7 @@
 #tola-meta((
   title: "Transactions Papers Index",
   date: "2025-08-01",
+  summary: "Index of reading notes on distributed transactions and concurrency control papers, tracking completed notes and queued systems papers.",
 ))
 
 #quote(block: true)[

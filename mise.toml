@@ -2,6 +2,10 @@
 description = "Upgrade the NASApunk theme to its latest commit and record it in tola.lock"
 run = "tola update nasapunk"
 
+[tasks.dev]
+description = "Serve the site with only the newest posts (tola.dev.toml); `tola dev` serves every post"
+run = "tola dev -C tola.dev.toml"
+
 [tasks.publish]
 description = "Stage everything, commit as \"YYYY-MM-DD update\", and push"
 shell = "bash -c"

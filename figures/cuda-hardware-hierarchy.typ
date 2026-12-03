@@ -4,7 +4,7 @@
 // Same conventions as /utils/figure.typ: 1pt per unit, y grows upward, < ~560pt wide.
 
 #import "@tola-modules/nasapunk:0.0.0": cetz
-#import "@tola-modules/nasapunk:0.0.0": arrow, box-swatch, c, legend
+#import "@tola-modules/nasapunk:0.0.0": arrow, box-swatch, c, legend, tag, txt
 #import "@tola-modules/nasapunk:0.0.0": palette
 
 // ============================================================================
@@ -15,10 +15,8 @@
 #let dashed = (paint: c.grey2, thickness: .6pt, dash: "dashed")
 #let dotted = (paint: c.grey2, thickness: .5pt, dash: "dotted")
 
-#let txt(body, size: 8.5pt, fill: c.muted, weight: 400, style: "normal") = text(
-  size: size, fill: fill, weight: weight, style: style, body,
-)
-#let head(body, fill: c.ink) = text(size: 8pt, weight: 700, tracking: .6pt, fill: fill, upper(body))
+#let txt = txt.with(size: 8.5pt)
+#let head = tag.with(fill: c.ink, size: 8pt, weight: 700, tracking: .6pt)
 
 /// A rectangle with its top-left corner at (x, y), w wide and h tall, and an
 /// optional centred label (several lines allowed).

@@ -4,61 +4,63 @@
 #import "/figures/eval-significance.typ" as fig
 
 #tola-meta((
-  title: "Comparing Two Eval Runs: Standard Error, z and Pairing",
+  title: "评测结果的标准误、z 值与配对检验",
   date: "2026-11-23",
-  summary: "Two 2-bit quantizations differ by under 0.75 pp on the same 1940 questions. Standard error, z, paired differences, and the smallest gap an eval of this size can detect.",
+  summary: "在相同的 1940 道选择题上，两种 2-bit 量化格式的准确率差距不到 0.75 个百分点。本文从重跑直觉出发，依次讲清标准误、z 值、配对差值，以及这种规模的评测最小能稳定检出多大的差距。",
   tags: ("Math", "Quantization"),
   weight: 10,
   toc-depth: 2,
 ))
 
-Two 2-bit quantizations of the same pruned model, Q2_K and INT2, were scored on the same multiple-choice questions at four sparsity levels. The mean accuracies differ by less than 0.75 percentage points (pp) at every level, twice in Q2_K's favour and twice in INT2's:
+同一个剪枝后的模型，分别采用 Q2_K 和 INT2 两种 2-bit 量化格式，在四个稀疏度下用同一批选择题评测。每一档的平均准确率差距都不到 0.75 个百分点（percentage points，简称 pp），而且两次偏向 Q2_K、两次偏向 INT2：
 
 #figure(
   table(
     columns: 4,
-    table.header([Sparsity], [INT2], [Q2_K], [Q2_K − INT2]),
+    table.header([稀疏度], [INT2], [Q2_K], [Q2_K − INT2]),
     [40%], [72.09%], [72.70%], [+0.611 pp],
     [50%], [72.19%], [71.46%], [−0.735 pp],
     [60%], [71.89%], [71.50%], [−0.395 pp],
     [70%], [68.80%], [69.48%], [+0.677 pp],
   ),
-  caption: [Mean accuracy of the two formats at each sparsity level. The last column, the *gap*, is the one number this post is about.],
+  caption: [两种格式在各稀疏度下的平均准确率。最后一列的#strong[差距]（gap）是全文讨论的对象。],
 )
 
-Is any of these gaps a real difference between the formats, or noise that a different set of questions would have erased or flipped?
+这些差距里，有哪一个是两种格式的真实差异，还是换一批题就可能消失甚至反转的噪声？
 
-*None of the four can be told apart from noise.* At this size, the eval reliably detects only gaps of about 2–3 pp. The rest of this post builds that answer one step at a time on the 50% row, a gap of −0.735 pp, and then applies each step to all four rows.
+#strong[四个差距都无法和噪声区分开。]在这个评测规模下，只有大约 2–3 pp 以上的差距才能被稳定检出。下面以 50% 稀疏度这一行（差距 −0.735 pp）为例，一步步建立判断方法，再应用到全部四行。
 
-#callout(kind: "info", title: [SETUP])[
-  - *Tasks*: five non-generative (NG) tasks, ARC-Challenge and ARC-Easy among them: multiple choice, scored without generating text. `limit=200` questions per task or subtask, *1940 questions* per sparsity level.
-  - *Runs*: at each level, the same pruned model, batch size 8 and default compile settings; only the 2-bit format differs.
-  - *Pairing*: both formats saw the same 1940 questions, checked one by one by hashing each document and prompt.
-  - *Score*: the mean over the five tasks, each weighted equally.
+#callout(kind: "info", title: [评测设置])[
+  - #strong[任务]：五个非生成式（non-generative）选择题任务，包含 ARC-Challenge、ARC-Easy 等；评分直接比较各选项的对数似然，不生成文本。每个任务或子任务上限 `limit=200` 题，由于部分任务包含多个子任务，每个稀疏度下共 #strong[1940 题]。
+  - #strong[运行条件]：同一稀疏度下使用完全相同的剪枝模型、batch size 8 与默认编译设置，唯一的变量是 2-bit 量化格式。
+  - #strong[配对]：两种格式做的是完全相同的 1940 题，已通过对每道题的文档与提示词做哈希逐一核对。
+  - #strong[总分]：五个任务的准确率等权平均。
 ]
 
-= Rerunning the Eval
+= 重跑评测
 
-The gap was measured on 1940 questions, but the tasks could have asked others. Call the gap over all the questions the tasks could ask the *true gap*. The measured gap is the true gap plus a *deviation* that depends on which 1940 questions happened to be drawn:
+手头的差距是在 1940 道题上测出来的，但这些任务原本可以抽出另一批题。把两种格式在“任务可能提出的所有题目”上的差距称为#strong[真实差距]（true gap）。一次评测测出来的差距，等于真实差距加上一个取决于抽题运气的#strong[随机偏差]（deviation）：
 
-#mitex(`\text{measured gap} = \text{true gap} + \text{deviation}`)
+#mitex(`\text{实测差距} = \text{真实差距} + \text{随机偏差}`)
 
-"Real or noise?" then becomes: if the true gap were 0, could the deviation alone produce −0.735 pp?
+“真实差异还是噪声”就变成了一个具体问题：如果真实差距是 0，单靠随机偏差，有多大可能产生 −0.735 pp 这么大的差距？
 
-Rerunning on fresh questions is not possible, but simulating it is. On each question _i_, write #mi(`d_i`) for Q2_K's score minus INT2's: +1 if only Q2_K is right, −1 if only INT2 is, and 0 if the two agree. The gap is the mean of the #mi(`d_i`), in pp. Now assume the formats are equally good: on 12.4% of questions exactly one of them is right, split evenly between the two, and on the rest they agree. (The 12.4% is chosen to match the 50% runs; Computing SE From One Run shows how.) Ten simulated reruns of 1940 questions give these gaps:
+基准测试的题库是固定的，无法真拿一批新题重跑，但可以用模拟来复现这个过程。对第 $i$ 道题，记 #mi(`d_i`) 为 Q2_K 得分减去 INT2 得分：只有 Q2_K 答对为 +1，只有 INT2 答对为 −1，两者同对或同错为 0。先按全部 1940 题直接求平均来理解（按五个任务等权平均的细节在后面补上），实测差距就是所有 #mi(`d_i`) 的均值（换算成 pp）。
+
+现在假设两种格式其实一样好：有 12.4% 的题恰好只有其中一种答对，且两边各占一半（各 6.2%），其余 87.6% 的题两者结果相同。（12.4% 这个比例取自 50% 稀疏度的实际结果，后文“从单次评测估算标准误”一节会说明怎么算出来的。）按这个设定模拟重跑 10 次、每次 1940 题，得到的差距如下：
 
 #mitex(`+0.36,\ -1.65,\ -0.21,\ +0.15,\ +1.08,\ -0.46,\ +0.36,\ -1.60,\ -0.41,\ +0.77\ \text{pp}`)
 
-The true gap is 0, so each of these is pure deviation, and each comes from two formats that are equally good. They differ from rerun to rerun, and the −0.735 pp measured at 50% sits comfortably among them.
+这里真实差距是 0，所以这 10 个数字全都是纯噪声，背后是两个完全一样好的格式。每次重跑结果都在来回晃动，而 50% 稀疏度下实测的 −0.735 pp 混在它们中间毫不显眼。
 
-= Standard Error
+= 标准误
 
-To say how large the deviations typically are, square each one, average the squares and take the square root. The result is the *standard deviation*. On the ten reruns:
+要衡量这些偏差通常有多大，可以把每个偏差平方、求平均，再开平方根。这样算出来的结果叫#strong[标准差]（standard deviation）。对上面 10 次模拟重跑：
 
 #figure(
   table(
     columns: 3,
-    table.header([Rerun], [Deviation, pp], [Deviation², pp²]),
+    table.header([重跑序号], [偏差（pp）], [偏差²（pp²）]),
     [1], [+0.36], [0.13],
     [2], [−1.65], [2.72],
     [3], [−0.21], [0.04],
@@ -69,242 +71,242 @@ To say how large the deviations typically are, square each one, average the squa
     [8], [−1.60], [2.56],
     [9], [−0.41], [0.17],
     [10], [+0.77], [0.59],
-    [*Mean*], [], [*0.77*],
+    [*均值*], [], [*0.77*],
   ),
-  caption: [The ten simulated reruns at 50% sparsity, true gap 0. Their standard deviation is #mi(`\sqrt{0.77} \approx 0.88`) pp.],
+  caption: [50% 稀疏度设定下（真实差距为 0）的 10 次模拟重跑，其标准差为 #mi(`\sqrt{0.77} \approx 0.88`) pp。],
 )
 
-Ten reruns give a rough figure, 0.88 pp; 100,000 give 0.80 pp. *The standard deviation of the measured gap is its standard error* (SE). At 50% sparsity, SE ≈ 0.8 pp.
+10 次重跑只能给出一个粗略数字（0.88 pp）；模拟 100,000 次后会收敛到 0.80 pp。#strong[实测差距在多次重跑中的标准差，就是它的标准误]（standard error，简称 SE）。在 50% 稀疏度下，SE ≈ 0.8 pp。
 
-SE is the typical size of the deviation over many reruns, not the deviation of any one of them. Of the ten above, seven are smaller than 0.8 pp and three are larger, just as a group's average height need not be anyone's height.
+SE 描述的是多次重跑下偏差的典型大小，而不是某一次具体重跑的偏差。上面 10 次里，有 7 次小于 0.8 pp、3 次大于 0.8 pp——就像一群人的平均身高不必等于其中任何一人的身高。
 
-Squaring keeps positive and negative deviations from cancelling. The mean absolute deviation would also measure the spread (0.71 pp on the ten), but the squared version has a property the SE formula relies on later: for independent quantities, squared spreads add.
+先平方再求平均，是为了避免正负偏差相互抵消。平均绝对偏差也能衡量离散程度（上面 10 次为 0.71 pp），但平方形式有一个后面推导 SE 公式离不开的性质：独立随机变量相加时，平方后的离散程度（方差）可以直接相加。
 
-In symbols, for a quantity _x_ with mean #mi(`\mathrm{E}[x]`):
+用符号写，对均值为 #mi(`\mathrm{E}[x]`) 的随机变量 $x$：
 
 #mitex(`\sigma = \sqrt{\mathrm{E}\big[(x - \mathrm{E}[x])^2\big]}`)
 
-Here _x_ is the measured gap and #mi(`\mathrm{E}[x]`) is the true gap, since over many reruns the deviations average out to 0.
+这里 $x$ 是实测差距，#mi(`\mathrm{E}[x]`) 是真实差距——重跑很多次之后，正负随机偏差会平均掉，期望回到真实差距。
 
-= How Often Noise Is This Large
+= 噪声有多大概率达到这么大
 
-SE gives the typical size of a deviation. "Could noise alone produce −0.735 pp?" asks something more specific: how often a deviation is at least that large. Counting over the 100,000 reruns:
+SE 给出了偏差的典型尺度，而“单靠噪声能不能产生 −0.735 pp”问得更具体：随机偏差至少达到这个幅度的概率有多大？在 100,000 次模拟重跑中直接统计：
 
 #figure(
   table(
     columns: 3,
-    table.header([\|Deviation\| at least], [Share of reruns], [Normal approximation]),
-    [0.4 pp (0.5 SE)], [62.9%], [61.7%],
-    [*0.735 pp (the 50% gap)*], [*35.0%*], [*35.8%*],
-    [0.8 pp (1 SE)], [31.7%], [31.7%],
-    [1.6 pp (2 SE)], [4.2%], [4.6%],
-    [2.4 pp (3 SE)], [0.3%], [0.3%],
+    table.header([\|偏差\| 至少达到], [模拟重跑占比], [正态近似]),
+    [0.4 pp（0.5 SE）], [62.9%], [61.7%],
+    [*0.735 pp（50% 稀疏度实测差距）*], [*35.0%*], [*35.8%*],
+    [0.8 pp（1 SE）], [31.7%], [31.7%],
+    [1.6 pp（2 SE）], [4.2%], [4.6%],
+    [2.4 pp（3 SE）], [0.3%], [0.3%],
   ),
-  caption: [Share of 100,000 simulated reruns at 50% sparsity (true gap 0, SE 0.8 pp) whose deviation is at least a given size, in either direction, and the share a normal distribution with the same SE gives.],
+  caption: [50% 稀疏度设定下（真实差距 0，SE = 0.8 pp），100,000 次模拟重跑中双向偏差至少达到给定值的比例，以及相同 SE 的正态分布给出的理论比例。],
 )
 
-*Even if the two formats were equally good, 35% of reruns would give a gap at least as large as the one measured.* Noise alone explains −0.735 pp easily. Deviations beyond 2 SE are rare, and beyond 3 SE almost never happen.
+#strong[哪怕两种格式完全一样好，也有 35% 的重跑会测出不小于 0.735 pp 的差距。]单靠噪声就能轻松解释 −0.735 pp。相比之下，超过 2 SE 的偏差很少见，超过 3 SE 则几乎不会发生。
 
-== The Normal Approximation
+== 正态近似
 
-The last column needed no simulation. One question's #mi(`d_i`) takes only three values, nothing like a bell. The gap is the mean of 1940 of them, and the *central limit theorem* says that the mean of many independent values is approximately *normally distributed*, whatever the distribution of each value:
+上表最后一列不需要做任何模拟。单道题的 #mi(`d_i`) 只能取 −1、0、+1 三个值，长得一点也不像钟形曲线；但实测差距是 1940 个 #mi(`d_i`) 的均值。根据#strong[中心极限定理]（central limit theorem），无论单个变量的分布长什么样，大量独立变量的均值都近似服从#strong[正态分布]：
 
-#figure(fig.fig-reruns(), caption: [Left: one question's #mi(`d_i`) under the simulation's assumptions. Right: the gap, the mean of 1940 of them, over 100,000 simulated reruns. Dashed: a normal curve with standard deviation 0.8 pp.]) <fig-reruns>
+#figure(fig.fig-reruns(), caption: [左：模拟设定下单道题 #mi(`d_i`) 的分布。右：100,000 次模拟重跑中 1940 题均值（实测差距）的分布；橙色虚线为标准差 0.8 pp 的正态曲线。]) <fig-reruns>
 
-The normal distribution is the bell curve, and two numbers fix it: its mean and its standard deviation. Every normal curve is the same shape, shifted and stretched, so the share of draws beyond _k_ standard deviations depends only on _k_: 31.7% beyond ±1, 5% beyond ±1.96, 0.27% beyond ±3. That is all the last column used: the SE, and the bell shape.
+正态分布就是钟形曲线，由均值和标准差两个数完全确定。所有正态曲线形状相同，只是平移和缩放不同，因此落在均值 ±$k$ 个标准差之外的比例只取决于 $k$：超过 ±1 倍占 31.7%，超过 ±1.96 倍占 5%，超过 ±3 倍占 0.27%。上表最后一列用到的全部信息，就是这个钟形比例加上 SE。
 
-= z: The Gap in Units of SE
+= z 值：用标准误衡量差距
 
-Measuring the gap in SE turns every comparison into the same question:
+把差距除以 SE，就把所有比较统一成了同一把尺子：
 
 #mitex(`z = \frac{\text{gap}}{\text{SE}}`)
 
-At 50% sparsity, _z_ = −0.735 / 0.793 = −0.93: the gap is 0.93 SE from zero.
+在 50% 稀疏度下，由实际评测算出的 SE = 0.793 pp（计算方法见下一节），于是 $z = -0.735 / 0.793 = -0.93$，也就是说实测差距距离 0 只有 0.93 个 SE。
 
-If the true gap is 0, the gap is approximately normal with mean 0 and standard deviation SE, so _z_ is approximately normal with mean 0 and standard deviation 1. One table then serves every comparison:
+如果真实差距是 0，实测差距近似服从均值 0、标准差 SE 的正态分布，那么 $z$ 就近似服从均值 0、标准差 1 的标准正态分布。这样一张对照表就能服务所有比较：
 
 #figure(
   table(
     columns: 2,
-    table.header([Measured \|z\| at least], [Chance under no real difference]),
+    table.header([实测 \|z\| 至少达到], [无真实差异时的出现概率]),
     [1], [31.7%],
     [1.96], [5%],
     [2.58], [1%],
     [3], [0.27%],
   ),
-  caption: [How often noise alone produces a given |_z_|, from the normal distribution.],
+  caption: [标准正态分布下，单靠噪声产生至少这么大 $|z|$ 的概率。],
 )
 
-That chance is the *p-value*: the share of reruns in which noise alone would produce a gap at least this large. At 50%, |_z_| = 0.93 gives p = 0.35, the 35% counted in the simulation. The convention: if the p-value is below 5%, the gap is *significant at the 0.05 level*. That is |_z_| ≥ 1.96, or about 2.
+这个概率就是 #strong[p 值]（p-value）：如果两种格式没有真实差异，重跑时单靠噪声产生不小于当前差距的比例。50% 稀疏度下 $|z| = 0.93$ 对应 $p = 0.35$，正是前面模拟数出来的 35%。统计惯例中，当 $p < 0.05$（5%）时，称差距#strong[在 0.05 水平上显著]，对应 #mi(`|z| \ge 1.96`)（粗记为 2）。
 
-#figure(fig.fig-null(), caption: [Where the four measured gaps fall if the true gap is 0. Shaded orange: the 5% of outcomes beyond ±1.96.]) <fig-null>
+#figure(fig.fig-null(), caption: [如果真实差距为 0，$z$ 应落在这条标准正态曲线下。橙色区域是 ±1.96 之外的 5%，四个实测点全部落在中间。]) <fig-null>
 
-All four rows sit inside ±1, well short of the threshold:
+四个稀疏度的 $|z|$ 都在 1 以内，离显著性阈值还差得很远：
 
 #figure(
   table(
     columns: 6,
-    table.header([Sparsity], [Gap], [SE], [z], [p-value], [Verdict]),
-    [40%], [+0.611 pp], [0.699 pp], [+0.87], [0.38], [not significant],
-    [50%], [−0.735 pp], [0.793 pp], [−0.93], [0.35], [not significant],
-    [60%], [−0.395 pp], [0.856 pp], [−0.46], [0.64], [not significant],
-    [70%], [+0.677 pp], [1.045 pp], [+0.65], [0.52], [not significant],
+    table.header([稀疏度], [差距（gap）], [SE], [z], [p 值], [结论]),
+    [40%], [+0.611 pp], [0.699 pp], [+0.87], [0.38], [不显著],
+    [50%], [−0.735 pp], [0.793 pp], [−0.93], [0.35], [不显著],
+    [60%], [−0.395 pp], [0.856 pp], [−0.46], [0.64], [不显著],
+    [70%], [+0.677 pp], [1.045 pp], [+0.65], [0.52], [不显著],
   ),
-  caption: [The test at each sparsity level. Each SE is computed from that level's runs, as the next section shows.],
+  caption: [四个稀疏度的显著性检验结果。每行的 SE 都直接从该稀疏度的单次评测算出，方法见下一节。],
 )
 
-If the two formats were identical, gaps this large would appear 35–64% of the time.
+如果两种格式完全一样，出现这么大的差距的概率在 35%–64% 之间。
 
-== Confidence Intervals
+== 置信区间
 
-The same test can be read as an interval. *gap ± 1.96 SE* is the 95% confidence interval: the range of true gaps the measurement is consistent with. It contains 0 exactly when |_z_| < 1.96. At 50%, it runs from −0.735 − 1.55 = −2.29 pp to −0.735 + 1.55 = +0.82 pp.
+同一个检验也可以写成区间形式。#strong[gap ± 1.96 SE] 称为 95% #strong[置信区间]（confidence interval），表示与当前测量结果相容的真实差距范围（落在区间内的假设都不会在 0.05 水平上被拒绝）。它包含 0，当且仅当 $|z| < 1.96$。在 50% 稀疏度下，区间从 $-0.735 - 1.55 = -2.29$ pp 到 $-0.735 + 1.55 = +0.82$ pp。
 
-#figure(fig.fig-forest(), caption: [95% confidence intervals for the four gaps. Every one contains 0.]) <fig-forest>
+#figure(fig.fig-forest(), caption: [四个稀疏度差距的 95% 置信区间，每一条都跨过 0。]) <fig-forest>
 
-= Computing SE From One Run
+= 从单次评测估算标准误
 
-#callout(kind: "info", title: [ONE RUN])[
-  SE is defined over many reruns, but there is one run of each format. This section estimates the SE from that one run alone.
+#callout(kind: "info", title: [只需单次评测])[
+  SE 是按“多次重跑”定义的，但实际手头每种格式只跑了一次。这一节说明如何仅凭这一次评测估算 SE。
 ]
 
-The simulation needed an assumption, the 12.4% of questions on which the formats disagree. A real run needs no assumption, because it already contains the reruns in small form. The gap is the mean of 1940 #mi(`d_i`), one per independently drawn question, and each question is a tiny rerun of its own:
+前面的模拟需要提前假设一个数字——12.4% 的题两者结果不同。真实评测不需要这个假设，因为单次评测内部已经包含了“微缩版重跑”：实测差距是 1940 个独立题目差值 #mi(`d_i`) 的均值，每道题本身就是一次微小的重跑：
 
-- How much the #mi(`d_i`) differ from one question to the next shows how much one question's contribution varies.
-- Averaging 1940 of them shrinks that variation by a factor of #mi(`\sqrt{1940}`).
+- 不同题目之间 #mi(`d_i`) 的离散程度，反映了单道题能带来的波动有多大。
+- 把 1940 道题取平均，会把这种波动缩小为原来的 #mi(`1 / \sqrt{1940}`)。
 
-*The spread between questions within the run stands in for the spread between reruns.* The rest of this section turns that into a formula.
+#strong[单次评测内部“题与题之间的离散程度”，替代了“重跑与重跑之间的离散程度”。]下面把这句话写成公式。
 
-== Per-Question Differences
+== 逐题差值
 
-Both formats answered the same questions, so each question gives one #mi(`d_i`):
+两种格式做的是同一批题，所以每道题都可以配对算出一个差值 #mi(`d_i`)：
 
 #mitex(`d_i = a_i - b_i, \qquad a_i, b_i \in \{0, 1\}`)
 
-where #mi(`a_i`) is 1 if Q2_K got question _i_ right and #mi(`b_i`) the same for INT2.
+其中 #mi(`a_i`) 是 Q2_K 在第 $i$ 题上的得分（答对为 1，答错为 0），#mi(`b_i`) 是 INT2 在同一题上的得分。
 
-#figure(fig.fig-paired(), caption: [Ten questions. Only the three discordant ones carry information about the gap.]) <fig-paired>
+#figure(fig.fig-paired(), caption: [10 道题的配对示意。只有加底色的 3 道分歧题对差距和 SE 有贡献。]) <fig-paired>
 
-- A question both formats get right, or both get wrong, has #mi(`d_i = 0`). It adds nothing to the gap and nothing to the noise.
-- Only the *discordant* questions, right in one run and wrong in the other, move the gap and set the SE.
+- 两种格式同时答对或同时答错的题，#mi(`d_i = 0`)，既不改变差距，也不增加噪声。
+- 只有一方答对、另一方答错的#strong[分歧题]（discordant questions），才决定差距的大小和 SE。
 
-The gap is the mean of the #mi(`d_i`) (the five tasks are weighted equally; the last subsection handles that), so its SE is the SE of a mean.
+把这些 #mi(`d_i`) 求平均就是实测差距（五个任务等权平均的修正见本节最后），因此差距的 SE 就是均值的 SE。
 
-== SE of a Mean
+== 均值的标准误
 
-It takes three steps.
+推导分三步：
 
-+ *Variances add.* The *variance* is the square of the standard deviation: the mean squared deviation, before the square root. For independent values it adds: the sum of _n_ values, each with variance #mi(`\sigma^2`), has variance #mi(`n\sigma^2`). Under the simulation's assumptions, one #mi(`d_i`) has mean 0 and variance #mi(`0.062 \cdot 1 + 0.876 \cdot 0 + 0.062 \cdot 1 = 0.124`), and two questions show the rule:
++ #strong[独立变量的方差相加。]#strong[方差]（variance）是标准差的平方，即开根号之前的平均偏差平方。独立变量相加时，方差直接相加：$n$ 个独立变量，每个方差为 #mi(`\sigma^2`)，它们的和的方差是 #mi(`n\sigma^2`)。在前面模拟的设定下，单道题 #mi(`d_i`) 的均值为 0，方差为 #mi(`0.062 \cdot 1 + 0.876 \cdot 0 + 0.062 \cdot 1 = 0.124`)。用两道题可以看出规律：
 
   #figure(
     table(
       columns: 3,
-      table.header([], [Values (probability)], [Variance]),
-      [#mi(`d_1`)], [−1, 0, +1 (6.2%, 87.6%, 6.2%)], [0.124],
-      [#mi(`d_1 + d_2`)], [−2, −1, 0, +1, +2 (0.4%, 10.9%, 77.5%, 10.9%, 0.4%)], [0.248],
-      [#mi(`(d_1 + d_2) / 2`)], [−1, −0.5, 0, +0.5, +1 (the same)], [0.062],
+      table.header([], [取值（概率）], [方差]),
+      [#mi(`d_1`)], [−1, 0, +1（6.2%, 87.6%, 6.2%）], [0.124],
+      [#mi(`d_1 + d_2`)], [−2, −1, 0, +1, +2（0.4%, 10.9%, 77.5%, 10.9%, 0.4%）], [0.248],
+      [#mi(`(d_1 + d_2) / 2`)], [−1, −0.5, 0, +0.5, +1（概率同上）], [0.062],
     ),
-    caption: [One question's #mi(`d_i`), the sum of two and their mean, with 12.4% of questions discordant. The sum doubles the variance; halving the sum quarters it.],
+    caption: [分歧题占比 12.4% 时，单题 #mi(`d_i`)、两题之和与两题均值的方差。相加使方差翻倍，除以 2 使方差缩小为四分之一。],
   )
 
-+ *Averaging divides the variance by _n_.* Dividing a quantity by _n_ divides every deviation by _n_, so its variance by #mi(`n^2`):
++ #strong[求平均使方差除以 $n$。]把一个量除以 $n$，每个偏差都缩小为 $1/n$，因此方差缩小为 #mi(`1/n^2`)：
 
   #mitex(`\text{Var}(\bar{d}) = \frac{n\sigma^2}{n^2} = \frac{\sigma^2}{n}, \qquad \text{SE} = \frac{\sigma}{\sqrt{n}}`)
 
-  With #mi(`\sigma^2 = 0.124`) and _n_ = 1940, #mi(`\text{SE} = \sqrt{0.124 / 1940} = 0.0080`), or 0.80 pp: the SE the 100,000 reruns gave. Averaging lets lucky and unlucky questions cancel, but slowly: four times the questions only halves the SE.
+  代入 #mi(`\sigma^2 = 0.124`) 和 $n = 1940$，得到 #mi(`\text{SE} = \sqrt{0.124 / 1940} = 0.0080`)，即 0.80 pp——正好等于 100,000 次模拟重跑给出的结果。取平均能让运气好和运气差的题目互相抵消，但抵消得很慢：题目数量翻 4 倍，SE 才减半。
 
-+ *Estimate #mi(`\sigma`) from the run.* #mi(`\sigma`) is the standard deviation of #mi(`d_i`) over all the questions the tasks could ask, and only _n_ of them are at hand. Their sample standard deviation #mi(`s_d`) stands in:
++ #strong[用样本标准差估计 #mi(`\sigma`)。]#mi(`\sigma`) 是“所有可能题目”上 #mi(`d_i`) 的标准差，我们手头只有其中 $n$ 道题，因此用这 $n$ 道题的样本标准差 #mi(`s_d`) 代替：
 
   #mitex(`s_d^2 = \frac{1}{n-1}\sum_{i=1}^{n} (d_i - \bar{d})^2, \qquad \text{SE} \approx \frac{s_d}{\sqrt{n}}`)
 
-  Dividing by #mi(`n - 1`) rather than _n_ makes up for #mi(`\bar{d}`) being computed from the same values, which puts it closer to them than the true gap is. For large _n_ the two hardly differ.
+  分母用 #mi(`n - 1`) 而不是 $n$，是因为样本均值 #mi(`\bar{d}`) 本身就是由这 $n$ 个数算出来的，比真实差距更贴近它们，会略微低估离散程度；当 $n$ 很大时两者几乎没有区别。
 
-#mi(`s_d`) describes one question and does not shrink as _n_ grows; only #mi(`\sqrt{n}`) does. Five times the questions gives #mi(`1/\sqrt{5} \approx 0.45`) times the SE.
+#mi(`s_d`) 刻画的是单道题的波动，不会随着 $n$ 变大而缩小；真正把 SE 压小的是分母上的 #mi(`\sqrt{n}`)。题目扩到 5 倍，SE 变成原来的 #mi(`1/\sqrt{5} \approx 0.45`) 倍。
 
-On the ten questions of the figure above:
+拿上面配对示意图里的 10 道题实际算一遍：
 
 #mitex(`\bar{d} = 0.1, \quad s_d^2 = \frac{7(0 - 0.1)^2 + 2(1 - 0.1)^2 + (-1 - 0.1)^2}{9} = 0.32, \quad \text{SE} = \sqrt{0.32 / 10} = 0.18`)
 
-A 10 pp gap with an 18 pp SE: _z_ = 0.56. Ten questions decide nothing.
+差距 10 pp，但 SE 高达 18 pp，$z = 0.56$。10 道题说明不了任何问题。
 
-Since #mi(`d_i^2`) is 1 on a discordant question and 0 elsewhere, #mi(`s_d^2 \approx p_\text{disc} - \bar{d}^2`), where #mi(`p_\text{disc}`) is the share of discordant questions. *When the gap is small, the variance is about the share of questions on which the two formats disagree.* That is how the simulation's 12.4% was chosen: a discordant share of 12.4% gives an SE of #mi(`\sqrt{0.124 / 1940}`) = 0.80 pp, close to the 0.79 pp computed from the 50% runs. It is also why the SE grows with sparsity, from 0.70 to 1.05 pp: the more aggressively the model is pruned, the more questions the two formats answer differently.
+对 0/1 得分而言，#mi(`d_i^2`) 在分歧题上为 1、在其余题上为 0，因此 #mi(`\frac{1}{n}\sum d_i^2`) 就是分歧题占比 #mi(`p_\text{disc}`)，展开方差可得 #mi(`s_d^2 \approx p_\text{disc} - \bar{d}^2`)。#strong[当差距很小时，逐题方差就约等于两种格式意见不同的题目比例。]前面模拟选 12.4%，正是因为 #mi(`\sqrt{0.124 / 1940} = 0.80`) pp，贴近 50% 稀疏度实际算出的 0.79 pp。这也解释了为什么 SE 随稀疏度上升从 0.70 pp 涨到 1.05 pp：剪枝越激进，两种 2-bit 格式在更多题上给出了不同答案。
 
-== Why Pairing Helps
+== 为什么配对有效
 
-Treating the two runs as independent samples would use
+如果不做配对、把两次评测当成两个独立样本，计算差值方差就会漏掉最后一项：
 
 #mitex(`\text{Var}(a - b) = \text{Var}(a) + \text{Var}(b) - 2\,\text{Cov}(a, b)`)
 
-without the last term. But an easy question tends to be right in both runs and a hard one wrong in both, so _a_ and _b_ are strongly correlated. The paired difference removes that shared difficulty; an independent-samples test counts it as noise.
+其中协方差 #mi(`\text{Cov}(a, b)`) 衡量两个格式在同一题上“同对同错”的程度。简单题两边往往都对，难题两边往往都错，所以 $a$ 和 $b$ 高度正相关。配对相减把题目本身的难易度消掉了；而独立样本检验会把题目难易度的波动全部算进噪声里。
 
-At 50% sparsity, an independent-samples SE would be #mi(`\sqrt{(0.7146 \cdot 0.2854 + 0.7219 \cdot 0.2781) / 1940} \approx 1.4`) pp, *almost twice the paired 0.79*. The paired test can detect a gap little more than half as large.
+在 50% 稀疏度下，独立样本的 SE 是 #mi(`\sqrt{(0.7146 \cdot 0.2854 + 0.7219 \cdot 0.2781) / 1940} \approx 1.4`) pp，#strong[几乎是配对 SE（0.79 pp）的两倍]。换成配对检验后，只需要一半多一点的差距就能被检出。
 
-== SE of the Five-Task Mean
+== 五个任务均值的标准误
 
-The score is the mean of five tasks, each weighted 1/5:
+总分是五个任务各自准确率的等权平均（每个权重 1/5），对应的合并标准误为：
 
 #mitex(`\text{SE}_\text{mean} = \frac{1}{5}\sqrt{\sum_{k=1}^{5} \frac{s_k^2}{n_k}}`)
 
-- #mi(`s_k^2 / n_k`) is the variance of task _k_'s mean gap.
-- The tasks use different questions, so their variances add.
-- Each enters the mean with weight 1/5, so its variance is multiplied by #mi(`(1/5)^2`).
+- #mi(`s_k^2 / n_k`) 是第 $k$ 个任务自身平均差距的方差（#mi(`n_k`) 是该任务的题数，#mi(`s_k`) 是该任务上的逐题差值样本标准差）。
+- 五个任务各自使用不同的题目，相互独立，因此方差直接相加。
+- 每个任务在总分中占权重 1/5，方差乘以 #mi(`(1/5)^2`)，开根号后提出一个 1/5。
 
-#callout(kind: "warning", title: [WHEN THIS WORKS])[
-  Estimating the SE from one run rests on three conditions. This eval meets all three; many others do too, but not all.
+#callout(kind: "warning", title: [适用条件])[
+  仅靠单次评测估算 SE 依赖三个前提。本次评测全部满足，很多常见评测也满足，但并非所有评测都如此：
 
-  - *The score is a mean of per-question scores*, as accuracy, exact match and pass\@1 are. A corpus-level metric such as corpus BLEU, classification F1 or AUC does not split into per-question terms; resample the questions with replacement many times, recompute the metric on each resample, and use the spread of the results (the *bootstrap*).
-  - *Questions are independent.* Several questions on one passage, or several variants of one question, rise and fall together; compute the SE over those groups instead of over questions (a *clustered* SE).
-  - *The only noise is which questions were drawn.* These tasks score log-likelihoods, so the same question gives the same result every time. With sampled generation, one question can be answered differently from run to run; that noise needs several samples per question, or several runs.
+  - #strong[指标必须是逐题得分的均值]，例如 accuracy、exact match、pass\@1。像语料级 BLEU、分类 F1 或 AUC 这类整体指标无法拆成逐题求和；此时应做有放回重采样（bootstrap）：反复从题目中有放回抽取同等大小的样本，每次重算指标，用这些结果的离散程度作为 SE。
+  - #strong[题目之间相互独立。]如果多道题共享同一篇阅读材料，或同一道题做了多个改写变体，它们的对错会同涨同落；此时应以“文章”或“题组”为单位计算 SE（即聚类标准误，clustered SE），而不是按单题算。
+  - #strong[唯一的随机性来自抽题。]本次任务直接对选项算对数似然，同一道题每次运行结果完全确定。如果评测采用随机采样生成，同一道题重跑也可能给出不同答案，这种生成噪声需要每题多次采样或多次重跑来度量。
 
-  Two parts are specific to this comparison. Pairing needs both formats on the same questions; on different questions, only the larger independent-samples SE is available. And #mi(`s_d^2 \approx p_\text{disc}`) holds only for 0/1 scores; with other scores, compute #mi(`s_d`) directly.
+  另外有两点只适用于本文的特定场景：配对要求两种格式跑在完全相同的题目上，如果题目不同就只能退回更大的独立样本 SE；#mi(`s_d^2 \approx p_\text{disc}`) 仅对 0/1 得分成立，如果是连续得分，直接按公式计算 #mi(`s_d`) 即可。
 ]
 
-= Not Significant Is Not "Equal"
+= 不显著不等于“一样好”
 
-|_z_| < 2 says this eval cannot tell the two apart; it does not say they are equal. At 50%, the confidence interval runs from −2.29 to +0.82 pp: the runs are consistent with Q2_K being 2 pp worse, or nearly 1 pp better. A true gap of 0.5 pp would be hidden under 0.8 pp of noise.
+$|z| < 2$ 只能说明这次评测分不出两者的高低，不能说明它们一样好。在 50% 稀疏度下，95% 置信区间是 −2.29 pp 到 +0.82 pp：这批数据既兼容“Q2_K 差 2 pp”，也兼容“Q2_K 好近 1 pp”。哪怕真实差距是 0.5 pp，也会被 0.8 pp 的噪声淹没。
 
-How large must a true gap be to be detected *reliably*, conventionally 80% of the time (the test's *power*)? If the true gap is δ, the measured gap / SE is centred at δ / SE. It lands past 1.96 in 80% of reruns when δ / SE = 1.96 + 0.84:
+那么真实差距至少要多大，才能被#strong[稳定检出]？统计上的惯例是 80% 的检出率（称为检验的#strong[效能]，power）。假设真实差距是 #mi(`\delta`)，实测的 `gap / SE` 以 #mi(`\delta / \text{SE}`) 为中心、标准差为 1 分布。要让其中 80% 的重跑落在显著性阈值 1.96 右侧，中心需要高出阈值至少 0.84（标准正态分布的 80% 分位数），即 #mi(`\delta / \text{SE} = 1.96 + 0.84`)：
 
-#figure(fig.fig-power(), caption: [With a true gap of 2.8 SE, 80% of reruns measure a significant gap. With no gap, 2.5% do on each side.]) <fig-power>
+#figure(fig.fig-power(), caption: [真实差距为 2.8 SE 时，80% 的重跑会测出显著差距；真实差距为 0 时，每一侧只有 2.5% 会误报显著。]) <fig-power>
 
 #mitex(`\delta_\text{min} \approx (1.96 + 0.84)\,\text{SE} = 2.8\,\text{SE}`)
 
 #figure(
   table(
     columns: 4,
-    table.header([Sparsity], [SE], [Detectable gap, 2.8 × SE], [Measured \|gap\|]),
+    table.header([稀疏度], [SE], [最小可检出差距（2.8 × SE）], [实测 \|差距\|]),
     [40%], [0.70 pp], [2.0 pp], [0.61 pp],
     [50%], [0.79 pp], [2.2 pp], [0.74 pp],
     [60%], [0.86 pp], [2.4 pp], [0.40 pp],
     [70%], [1.05 pp], [2.9 pp], [0.68 pp],
   ),
-  caption: [The smallest true gap each level detects 80% of the time, against the gap measured.],
+  caption: [各稀疏度下以 80% 概率稳定检出的最小真实差距，与实测差距绝对值对比。],
 )
 
-The measured gaps are a third of what this eval can detect, or less.
+四个实测差距都只有当前评测分辨能力的三分之一甚至更小。
 
-More questions help only as #mi(`\sqrt{n}`), taking SE = 0.8 pp at `limit=200`:
+增加题量能压低 SE，但收益只按 #mi(`\sqrt{n}`) 增长。以 `limit=200` 时 SE = 0.8 pp 为基准外推：
 
-#figure(fig.fig-mde(), caption: [SE and detectable gap against questions per task, scaled from SE = 0.8 pp at `limit=200`.]) <fig-mde>
+#figure(fig.fig-mde(), caption: [以 `limit=200` 时 SE = 0.8 pp 为基准，SE 与最小可检出差距随每任务题量（`limit`）的变化。]) <fig-mde>
 
-- `limit=1000`: SE ≈ 0.8 / #mi(`\sqrt{5}`) ≈ 0.36 pp, detectable gap ≈ *1.0 pp*.
-- A 0.7 pp gap needs SE ≈ 0.25 pp: #mi(`(0.8 / 0.25)^2 \approx 10`) times the questions, about 2000 per task. ARC-Challenge's test split has 1172.
+- `limit=1000`：SE ≈ #mi(`0.8 / \sqrt{5} \approx 0.36`) pp，最小可检出差距 ≈ #strong[1.0 pp]。
+- 要检出 0.7 pp 的差距，需要 SE ≈ 0.25 pp，即 #mi(`(0.8 / 0.25)^2 \approx 10`) 倍题量，大约每任务 2000 题——而 ARC-Challenge 整个测试集一共才 1172 题。
 
-= Many Comparisons
+= 多重比较
 
-Four sparsity levels × five tasks are 20 comparisons. At the 5% threshold, luck alone makes one of 20 "significant" on average even when nothing differs; the chance of at least one is #mi(`1 - 0.95^{20} \approx 64\%`), if the comparisons were independent.
+4 个稀疏度 × 5 个任务一共是 20 组比较。在 5% 阈值下，就算两种格式毫无差别，单靠运气平均也会有 1 组“显著”；如果这 20 组比较相互独立，至少出现 1 组假显著的概率高达 #mi(`1 - 0.95^{20} \approx 64\%`)。
 
-The per-task gaps look like that. At 70% sparsity Q2_K is 6 pp ahead on ARC-Challenge and 2.5 pp behind on ARC-Easy. Each task has a fraction of the questions, so its SE is larger than the mean's, and its gap scatters further in both directions.
+拆到单个任务看，现象确实如此：在 70% 稀疏度下，Q2_K 在 ARC-Challenge 上领先 6 pp，在 ARC-Easy 上却落后 2.5 pp。单个任务的题数只是总题数的一部分，SE 比五任务均值更大，差距自然向正负两个方向散得更开。
 
-Two defences:
+应对多重比较有两个办法：
 
-- *Demand more.* Divide 0.05 by the number of comparisons (the Bonferroni correction): 0.05 / 20 = 0.0025, which is |_z_| ≥ 3.0.
-- *Look for consistency.* If there is no real difference, each level's sign is a coin flip. All four levels with the same sign happens with probability #mi(`2 \times (1/2)^4 = 0.125`), still not significant on its own. Here the signs split 2–2, which is what noise looks like.
+- #strong[提高显著性门槛。]把 0.05 除以比较次数（Bonferroni 校正）：$0.05 / 20 = 0.0025$，对应阈值 #mi(`|z| \ge 3.0`)。
+- #strong[看跨档位的一致性。]如果没有真实差异，每个稀疏度的正负号就像抛硬币。四个稀疏度全部同号的概率是 #mi(`2 \times (1/2)^4 = 0.125`)，单靠这一点还不够显著，但至少提供了方向线索；而这里正负号是 2 比 2 对半开，正好就是纯噪声的样子。
 
-= Rules of Thumb
+= 实用经验
 
-+ Compute _z_ = gap / SE, with the SE from per-question paired differences.
-+ |_z_| < 2: noise. 2 to 3: worth a second look. Above 3: fairly reliable.
-+ Not significant means the eval is too small, not that the two are equal. The smallest gap it detects reliably is about 2.8 × SE.
-+ With many comparisons, ask for more than 2, or check that several levels agree in sign.
++ 用逐题配对差值算出 SE，再算 #mi(`z = \text{gap} / \text{SE}`)。
++ $|z| < 2$ 当作噪声；2 到 3 之间值得复查；超过 3 比较可靠。
++ 不显著意味着评测规模还不够，不意味着两者一样好。一次评测能稳定检出的最小差距大约是 2.8 × SE。
++ 同时看很多任务或配置时，门槛要拉到 2 以上，或检查多个档位的正负号是否一致。
 
-For Q2_K against INT2: every |_z_| < 1 and the signs split 2–2. *At `limit=200`, the two formats are indistinguishable on accuracy*; to resolve a 1 pp gap, the eval needs about five times the questions.
+回到 Q2_K 与 INT2 的对比：四个稀疏度的 $|z|$ 全都小于 1，正负号 2 比 2 对半开。#strong[在 `limit=200` 的规模下，两种格式在准确率上无法区分]；如果想分辨 1 pp 级别的差距，题量大约需要扩大到现在的 5 倍。

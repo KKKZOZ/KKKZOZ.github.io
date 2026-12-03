@@ -4,6 +4,7 @@
 #tola-meta((
   title: "PowerInfer-2 Fast Large Language Model Inference on a Smartphone",
   date: "2025-07-29",
+  summary: "PowerInfer-2 accelerates smartphone LLM inference by scheduling hot neuron clusters on the NPU and sparse cold clusters on the CPU, backed by multi-region caching and cluster-level UFS pipelining.",
   tags: ("arXiv-24", "LLM-Inference", "Edge-Devices"),
 ))
 

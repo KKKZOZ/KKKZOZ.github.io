@@ -3,6 +3,7 @@
 #tola-meta((
   title: "Sync Dot Files with Chezmoi",
   date: "2025-10-04",
+  summary: "Covers installing chezmoi, tracking dotfiles with Git, bootstrapping new machines, handling OS-specific Go templates, and using core sync commands across macOS and Ubuntu.",
   tags: ("Dev",),
   weight: 10,
 ))

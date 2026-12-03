@@ -4,6 +4,7 @@
 #tola-meta((
   title: "AWQ Activation-aware Weight Quantization for LLM Compression and Acceleration",
   date: "2025-07-28",
+  summary: "AWQ protects activation-salient weight channels via per-channel scaling rather than mixed precision, paired with TinyChat kernel fusion and on-the-fly dequantization for 4-bit LLM inference.",
   tags: ("arXiv-23", "LLM-Inference", "Quantization"),
 ))
 

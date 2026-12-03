@@ -4,6 +4,7 @@
 #tola-meta((
   title: "[100 Mistakes in Golang 07] Chapter 7",
   date: "2025-03-07",
+  summary: "Notes on Go error handling covering when to panic, wrapping errors for context, distinguishing expected sentinel errors from unexpected error types, and avoiding logging and returning the same error twice.",
   tags: ("Reading Note", "100 Mistakes in Golang"),
   weight: 10,
   series: "100 Mistakes in Golang",

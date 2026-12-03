@@ -40,7 +40,10 @@ doc-prefix = "KKZ-TN"
 cjk-font = "Sarasa Gothic SC"
 # About half the posts are in Chinese: index the whole site as Chinese.
 search-language = "zh"
-math-check = true
+math-check = false
+# "Copy Typst source of this page" copies the post alone, without the
+# figure files it imports.
+source-imports = false
 social-links = [
   { label = "GitHub", url = "https://github.com/KKKZOZ" },
 ]
@@ -74,7 +77,7 @@ files = []
 
 # tola help "[server]"
 [server]
-interface = "0.0.0.0"  # Accept LAN connections; "127.0.0.1" for this machine only
+# interface = "0.0.0.0"  # Accept LAN connections; "127.0.0.1" for this machine only
 port = 5277
 
 # tola help "[dev]"

@@ -4,6 +4,7 @@
 #tola-meta((
   title: "Dynamic Sparse Attention on Mobile SoCs",
   date: "2025-11-11",
+  summary: "shadowAttn estimates sparse attention indices via INT8 QK ranking on mobile NPUs, executes sparse attention on CPUs or GPUs, and uses graph bucketing and head-wise pipelining.",
   tags: ("arXiv-25", "Edge-Devices"),
 ))
 

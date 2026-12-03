@@ -3,15 +3,13 @@
 // the theme kit so every figure follows the day / night switch. Data are
 // copied from the expbook entries each figure cites.
 
-#import "@tola-modules/nasapunk:0.0.0": cetz, c, palette, txt, tag
+#import "@tola-modules/nasapunk:0.0.0": arrow, axis-stroke, c, coord, cetz, frame, grid-stroke, hbars, lanes, num, palette, series, tag, txt, x-ticks, y-grid
 
 #let paper = palette.paper
-#let grid-stroke = (paint: c.hair, thickness: .5pt, dash: "dotted")
-#let axis-stroke = .6pt + c.line
 #let canvas(body) = cetz.canvas(length: 1pt, body)
-#let lbl(body, size: 8pt, fill: c.ink, weight: 400) = txt(body, size: size, fill: fill, weight: weight)
-#let log10(v) = calc.log(v, base: 10)
-#let num(v, digits: 1) = str(calc.round(v, digits: digits))
+#let lbl = txt.with(fill: c.ink)
+#let arrow = arrow.with(w: .8pt)
+#let pct(v) = str(v) + "%"
 
 /// First x at which the piecewise-linear series (xs, ys) falls to `target`.
 #let crossing(xs, ys, target) = {
@@ -24,37 +22,6 @@
   none
 }
 
-/// A polyline with a marker on every point.
-#let series(pts, color, dash: none, marker: "circle", w: 1.2pt) = {
-  import cetz.draw: *
-  line(..pts, stroke: (paint: color, thickness: w, dash: dash, join: "round"))
-  for p in pts {
-    let (x, y) = p
-    if marker == "circle" { circle(p, radius: 2.3, fill: color, stroke: .6pt + paper) }
-    if marker == "square" { rect((x - 2.3, y - 2.3), (x + 2.3, y + 2.3), fill: color, stroke: .6pt + paper) }
-    if marker == "hollow" { circle(p, radius: 2.4, fill: paper, stroke: 1pt + color) }
-  }
-}
-
-/// Horizontal bars: (label, value, fill, note); sx = pt per unit.
-#let hbars(rows, sx, unit: none) = canvas({
-  import cetz.draw: *
-  let n = rows.len()
-  for (i, (label, v, fill, note)) in rows.enumerate() {
-    let y = (n - 1 - i) * 20
-    content((-8, y + 7), lbl(label), anchor: "east")
-    rect((0, y), (v * sx, y + 14), fill: fill, stroke: .5pt + c.line)
-    content((v * sx + 5, y + 7), txt(note), anchor: "west")
-  }
-  line((0, -4), (0, n * 20), stroke: axis-stroke)
-  if unit != none { content((0, -12), txt(unit, size: 7.5pt), anchor: "west") }
-})
-
-#let arw(..pts, color: c.line, dash: none) = cetz.draw.line(
-  ..pts,
-  stroke: (paint: color, thickness: .8pt, dash: dash),
-  mark: (end: "stealth", fill: color, scale: .5),
-)
 
 // ============================================================================
 // 0. Recap (reports of Oct 13, 20 and 23)
@@ -65,11 +32,11 @@
   import cetz.draw: *
   rect((0, 40), (26, 64), fill: c.grey1, stroke: .6pt + c.line, radius: 2)
   content((13, 52), lbl($x$))
-  arw((26, 52), (44, 52))
+  arrow((26, 52), (44, 52))
   rect((44, 30), (150, 74), fill: c.orange1, stroke: .7pt + c.orange, radius: 2)
   content((97, 62), lbl([Stage 1 · router], weight: 600))
   content((97, 42), align(center, txt(size: 7.5pt)[INT2 proxy \ scores all 12288]))
-  arw((150, 52), (172, 52))
+  arrow((150, 52), (172, 52))
   content((161, 56), txt(size: 7pt, fill: c.orange)[mask], anchor: "south")
   rect((172, 22), (446, 82), fill: none, stroke: (paint: c.blue, thickness: .7pt, dash: "dashed"), radius: 2)
   content((308, 90), lbl([Stage 2 · run the selected width-1 experts, original weights], weight: 600), anchor: "south")
@@ -86,12 +53,12 @@
       content(((x + x1) / 2, 52), lbl(name, size: if i == 8 { 6.5pt } else { 7.5pt }, fill: if on { paper } else { c.muted }))
     }
   }
-  arw((446, 52), (460, 52))
+  arrow((446, 52), (460, 52))
   circle((471, 52), radius: 10, fill: paper, stroke: .7pt + c.line)
   content((471, 52), lbl($Sigma$))
-  arw((481, 52), (497, 52))
+  arrow((481, 52), (497, 52))
   content((501, 52), lbl($y$), anchor: "west")
-  arw((13, 40), (13, 8), (308, 8), (308, 22), color: c.muted)
+  arrow((13, 40), (13, 8), (308, 8), (308, 22), color: c.muted)
   content((160, 4), txt(size: 7pt)[each expert: one Gate column, one Up column, one Down row; computed from _x_], anchor: "north")
 })
 
@@ -104,11 +71,7 @@
   let sy = 0.26
   content((-30, 500 * sy + 12), tag[FFN block latency], anchor: "west")
   content((-6, 500 * sy - 6), txt(size: 7.5pt)[µs], anchor: "east")
-  for t in (100, 200, 300, 400) {
-    line((0, t * sy), (330, t * sy), stroke: grid-stroke)
-    content((-6, t * sy), lbl(str(t), size: 7.5pt), anchor: "east")
-  }
-  line((0, 0), (330, 0), stroke: axis-stroke)
+  y-grid(((0, none), 100, 200, 300, 400), t => t * sy, 0, 330)
   line((0, dense * sy), (330, dense * sy), stroke: (paint: c.danger, thickness: .9pt, dash: "dashed"))
   content((334, dense * sy), txt(size: 7.5pt, fill: c.danger)[dense, 454], anchor: "west")
   for (i, (s, opt, prox)) in data.enumerate() {
@@ -126,15 +89,18 @@
   content((349, 58), txt[Prox, both stages], anchor: "west")
 })
 
+/// A block of a plan drawn not to scale: x0..x1, h tall from y up.
+#let plan-block(x0, x1, y, body, fill, stroke, ink: c.ink, h: 20) = {
+  cetz.draw.rect((x0, y), (x1, y + h), fill: fill, stroke: stroke, radius: 2)
+  cetz.draw.content(((x0 + x1) / 2, y + h / 2), lbl(body, size: 7.5pt, fill: ink, weight: 600))
+}
+
 // GPU-only Prox against Stage 1 on the CPU, not to scale. The GPU time Stage 1
 // used goes to Stage 2.
 #let fig-recap-timeline() = canvas({
   import cetz.draw: *
   let h = 20
-  let block(x0, x1, y, body, fill, stroke, ink: c.ink) = {
-    rect((x0, y), (x1, y + h), fill: fill, stroke: stroke, radius: 2)
-    content(((x0 + x1) / 2, y + h / 2), lbl(body, size: 7.5pt, fill: ink, weight: 600))
-  }
+  let block = plan-block.with(h: h)
   let (ya, yg, yc) = (124, 56, 18)
   content((0, ya + h + 14), lbl([(a) Prox: both stages on the GPU], weight: 600), anchor: "west")
   content((-8, ya + h / 2), lbl("GPU", size: 7.5pt), anchor: "east")
@@ -149,9 +115,9 @@
   block(14, 144, yg, [attn#sub[i]], c.blue2, .7pt + c.blue)
   block(144, 380, yg, [Stage 2 · keeps 30% of channels], c.blue1, .7pt + c.blue)
   block(24, 136, yc, [Stage 1#sub[i]], c.orange, .7pt + c.orange, ink: paper)
-  arw((10, yg), (26, yc + h), color: c.teal)
+  arrow((10, yg), (26, yc + h), color: c.teal)
   content((20, yc - 4), txt(size: 7pt, fill: c.teal)[Attn_prox#sub[i]], anchor: "north-east")
-  arw((136, yc + h), (146, yg), color: c.orange)
+  arrow((136, yc + h), (146, yg), color: c.orange)
   content((150, yc + h), txt(size: 7pt, fill: c.orange)[mask#sub[i]], anchor: "west")
   line((24, yc - 18), (24, yc - 22), (144, yc - 22), (144, yc - 18), stroke: .6pt + c.line)
   content((84, yc - 26), lbl([must end before attn#sub[i] does], size: 7.5pt), anchor: "north")
@@ -165,10 +131,7 @@
 #let fig-recap-router() = canvas({
   import cetz.draw: *
   let (h, ty, sy, bw) = (20, 134, 1.4, 24)
-  let block(x0, x1, body, fill, stroke) = {
-    rect((x0, ty), (x1, ty + h), fill: fill, stroke: stroke, radius: 2)
-    content(((x0 + x1) / 2, ty + h / 2), lbl(body, size: 7.5pt, weight: 600))
-  }
+  let block(x0, x1, body, fill, stroke) = plan-block(x0, x1, ty, body, fill, stroke, h: h)
   block(0, 100, [attn#sub[i−1]], c.blue2, .7pt + c.blue)
   block(100, 205, [FFN#sub[i−1]], c.blue1, .7pt + c.blue)
   block(205, 250, [], c.teal1, .7pt + c.teal)
@@ -243,7 +206,7 @@
   }
   panel(0, [TEAL: $|x_i|$], xs, (0, 2, 5))
   panel(250, [WINA: $|x_i| dot norm(W_(i,:))$], xs.zip(ws).map(p => p.at(0) * p.at(1)), (1, 3, 5), norms: true)
-  arw((192, 36), (238, 36))
+  arrow((192, 36), (238, 36))
   content((215, 42), txt(size: 7.5pt, fill: c.orange)[$times norm(W_(i,:))$], anchor: "south")
   content((246, -21), txt(size: 7pt, fill: c.orange)[$norm(W_(i,:))$], anchor: "east")
   content((-6, -9), txt(size: 7pt)[input], anchor: "east")
@@ -263,22 +226,13 @@
   import cetz.draw: *
   let sp = (40, 50, 60, 70)
   let (w, h) = (170, 120)
-  let X(s) = (s - 35) / 40 * w
-  let xaxis(dx) = {
-    for s in sp {
-      line((dx + X(s), 0), (dx + X(s), -3), stroke: axis-stroke)
-      content((dx + X(s), -11), lbl(str(s) + "%", size: 7.5pt))
-    }
-    content((dx + w / 2, -25), txt[channels dropped])
-  }
+  let X = coord(35, 75, w)
+  let xaxis(dx) = x-ticks(sp, s => dx + X(s), format: pct)
 
   // Panel A: PPL
-  let Y(v) = (v - 8.1) / 0.35 * h
-  content((-30, h + 18), tag[PPL · lower is better], anchor: "west")
-  for (v, s) in ((8.1, "8.10"), (8.2, "8.20"), (8.3, "8.30"), (8.4, "8.40")) {
-    line((0, Y(v)), (w, Y(v)), stroke: if v == 8.1 { axis-stroke } else { grid-stroke })
-    content((-5, Y(v)), lbl(s, size: 7.5pt), anchor: "east")
-  }
+  let Y = coord(8.1, 8.45, h)
+  frame(w, h, title: [PPL · lower is better], title-at: (-30, 18), x-title: [channels dropped])
+  y-grid((8.1, 8.2, 8.3, 8.4), Y, 0, w, gap: 5, format: v => num(v, digits: 2, fixed: true))
   xaxis(0)
   line((0, Y(8.183)), (w, Y(8.183)), stroke: (paint: c.muted, thickness: .7pt, dash: "dashed"))
   content((w + 4, Y(8.183)), txt[dense 8.183], anchor: "west")
@@ -292,8 +246,8 @@
   // Panel B: NG difference
   let dx = w + 120
   let (d0, d1) = (-0.9, 0.4)
-  let Yd(v) = (v - d0) / (d1 - d0) * h
-  content((dx - 30, h + 18), tag[NG mean · weight-norm − magnitude (pp)], anchor: "west")
+  let Yd = coord(d0, d1, h)
+  frame(w, h, at: (dx, 0), title: [NG mean · weight-norm − magnitude (pp)], title-at: (-30, 18), x-title: [channels dropped])
   for (v, s) in ((-0.8, "−0.8"), (-0.4, "−0.4"), (0, "0"), (0.4, "+0.4")) {
     line((dx, Yd(v)), (dx + w, Yd(v)), stroke: if v == 0 { .8pt + c.ink } else { grid-stroke })
     content((dx - 5, Yd(v)), lbl(s, size: 7.5pt), anchor: "east")
@@ -338,26 +292,16 @@
 #let fig-wina-cv() = canvas({
   import cetz.draw: *
   let (w, h) = (420, 150)
-  let X(l) = l / 35 * w
-  let (lo, hi) = (0.02, 1)
-  let Y(v) = (log10(v) - log10(lo)) / (log10(hi) - log10(lo)) * h
-  content((-34, h + 16), tag[Down column-norm CV per layer (log)], anchor: "west")
-  for (v, s) in ((0.02, "0.02"), (0.05, "0.05"), (0.1, "0.1"), (0.2, "0.2"), (0.5, "0.5"), (1, "1")) {
-    line((0, Y(v)), (w, Y(v)), stroke: if v == lo { axis-stroke } else { grid-stroke })
-    content((-6, Y(v)), lbl(s, size: 7.5pt), anchor: "east")
-  }
+  let X = coord(0, 35, w)
+  let Y = coord(0.02, 1, h, log: true)
+  frame(w, h, title: [Down column-norm CV per layer (log)], x-title: [decoder layer])
+  y-grid((0.02, 0.05, 0.1, 0.2, 0.5, 1), Y, 0, w)
   line((0, Y(0.15)), (w, Y(0.15)), stroke: (paint: c.danger, thickness: .7pt, dash: "dashed"))
   content((w + 4, Y(0.15)), txt(size: 7pt, fill: c.danger)[CV = 0.15], anchor: "west")
   for (_, color, dash, vals) in cv-data {
-    let pts = vals.enumerate().map(((l, v)) => (X(l), Y(v)))
-    line(..pts, stroke: (paint: color, thickness: 1.1pt, dash: dash, join: "round"))
-    for p in pts { circle(p, radius: 1.5, fill: color, stroke: .5pt + paper) }
+    series(vals.enumerate().map(((l, v)) => (X(l), Y(v))), color, dash: dash, w: 1.1pt, r: 1.5, ring: .5pt)
   }
-  for l in range(0, 36, step: 5) {
-    line((X(l), 0), (X(l), -3), stroke: axis-stroke)
-    content((X(l), -11), lbl("L" + str(l), size: 7.5pt))
-  }
-  content((w / 2, -25), txt[decoder layer])
+  x-ticks(range(0, 36, step: 5), X, format: l => "L" + str(l))
   for (i, (name, color, dash, _)) in cv-data.enumerate() {
     let lx = 20 + i * 100
     line((lx, -42), (lx + 14, -42), stroke: (paint: color, thickness: 1.4pt, dash: dash))
@@ -384,26 +328,19 @@
 #let fig-lin-quad() = canvas({
   import cetz.draw: *
   let (w, h) = (300, 170)
-  let X(s) = s / 2 * w
-  let Y(v) = v / 4 * h
-  // Zones: left of the crossing the error is the smaller loss, right of it the larger.
+  let X = coord(0, 2, w)
+  let Y = coord(0, 4, h)
+  // Zones: left of 1, the quadratic curve is nearly flat; right of 1, it climbs steeply.
   rect((0, 0), (X(1), h), fill: c.blue1, stroke: none)
   rect((X(1), 0), (w, h), fill: c.orange1, stroke: none)
   content((X(.5), h - 6), lbl([*accurate Stage 1*], size: 7.5pt, fill: c.blue), anchor: "north")
-  content((X(.5), h - 17), txt(size: 7pt)[error < overlap loss], anchor: "north")
+  content((X(.5), h - 17), txt(size: 7pt)[error nearly flat], anchor: "north")
   content((X(1.5), h - 6), lbl([*noisy Stage 1*], size: 7.5pt, fill: c.orange), anchor: "north")
-  content((X(1.5), h - 17), txt(size: 7pt)[error > overlap loss], anchor: "north")
+  content((X(1.5), h - 17), txt(size: 7pt)[error climbs steeply], anchor: "north")
   // Axes.
-  for v in range(0, 5) {
-    line((0, Y(v)), (w, Y(v)), stroke: if v == 0 { axis-stroke } else { grid-stroke })
-    content((-6, Y(v)), lbl(str(v), size: 7.5pt), anchor: "east")
-  }
-  for s in (0, .5, 1, 1.5, 2) {
-    line((X(s), 0), (X(s), -3), stroke: axis-stroke)
-    content((X(s), -11), lbl(str(s), size: 7.5pt))
-  }
-  content((w / 2, -25), txt[noise σ (relative)])
-  content((-30, h / 2), txt[loss (relative)], angle: 90deg)
+  y-grid(range(0, 5), Y, 0, w)
+  x-ticks((0, .5, 1, 1.5, 2), X)
+  frame(w, h, x-title: [noise σ (relative)], y-title: [loss (relative)])
   // Curves.
   let ss = range(0, 41).map(k => k / 20)
   line(..ss.map(s => (X(s), Y(s))), stroke: 1.4pt + c.blue)
@@ -499,22 +436,17 @@
 #let sim-excess = (0.0009, 0.0036, 0.0142, 0.0533)
 #let fig-sim() = canvas({
   import cetz.draw: *
-  let (x0, x1, y0, y1) = (log10(0.04), log10(0.5), log10(0.0005), log10(0.5))
   let (w, h) = (280, 150)
-  let X(v) = (log10(v) - x0) / (x1 - x0) * w
-  let Y(v) = (log10(v) - y0) / (y1 - y0) * h
-  content((-30, h + 14), tag[simulated, log–log], anchor: "west")
-  for t in (0.001, 0.01, 0.1) {
-    line((0, Y(t)), (w, Y(t)), stroke: grid-stroke)
-    content((-6, Y(t)), lbl(str(t), size: 7.5pt), anchor: "east")
-  }
+  let X = coord(0.04, 0.5, w, log: true)
+  let Y = coord(0.0005, 0.5, h, log: true)
+  frame(w, h, title: [simulated, log–log], title-at: (-30, 14), x-title: [proxy noise σ, relative to the RMS of _y_], x-gap: 24)
+  y-grid((0.001, 0.01, 0.1), Y, 0, w, axis: none)
   for t in sim-sigma {
     line((X(t), 0), (X(t), h), stroke: grid-stroke)
     content((X(t), -10), lbl(str(t), size: 7.5pt))
   }
   line((0, 0), (w, 0), stroke: axis-stroke)
   line((0, 0), (0, h), stroke: axis-stroke)
-  content((w / 2, -24), txt[proxy noise σ, relative to the RMS of _y_])
   series(sim-sigma.zip(sim-miss).map(((a, b)) => (X(a), Y(b))), c.blue)
   series(sim-sigma.zip(sim-excess).map(((a, b)) => (X(a), Y(b))), c.orange, marker: "square")
   content((X(0.4) + 8, Y(0.222)), lbl([miss rate · slope 1], size: 7.5pt, fill: c.blue, weight: 600), anchor: "west")
@@ -606,19 +538,12 @@
 #let fig-ffn-error() = canvas({
   import cetz.draw: *
   let (w, h) = (330, 180)
-  let X(b) = (b - 30) / 30 * w
-  let Y(e) = (e - 4) / 24 * h
+  let X = coord(30, 60, w)
+  let Y = coord(4, 28, h)
   let target = ffn-err.at(0).at(3).at(0)
-  content((-34, h + 16), tag[FFN output relative error], anchor: "west")
-  for e in range(4, 29, step: 4) {
-    line((0, Y(e)), (w, Y(e)), stroke: if e == 4 { axis-stroke } else { grid-stroke })
-    content((-6, Y(e)), lbl(str(e) + "%", size: 7.5pt), anchor: "east")
-  }
-  for b in ffn-budgets {
-    line((X(b), 0), (X(b), -3), stroke: axis-stroke)
-    content((X(b), -11), lbl(str(b) + "%", size: 7.5pt))
-  }
-  content((w / 2, -25), txt[mask budget (share of 12288 channels kept)])
+  frame(w, h, title: [FFN output relative error], x-title: [mask budget (share of 12288 channels kept)])
+  y-grid(range(4, 29, step: 4), Y, 0, w, format: pct)
+  x-ticks(ffn-budgets, X, format: pct)
   line((0, Y(target)), (w, Y(target)), stroke: (paint: c.muted, thickness: .5pt, dash: "dotted"))
   content((w - 2, Y(target) + 3), txt(size: 7pt)[oracle at 30%: 20.4%], anchor: "south-east")
   for (_, color, dash, errs) in ffn-err {
@@ -653,11 +578,6 @@
   let keep = c.blue
   let drop = c.orange
   let drop-stroke = (paint: drop, thickness: .7pt, dash: "dashed")
-  let arw(..pts, color: c.line, dash: none) = line(
-    ..pts,
-    stroke: (paint: color, thickness: .8pt, dash: dash),
-    mark: (end: "stealth", fill: color, scale: .5),
-  )
   let bx(x0, y0, x1, y1, body, fill: paper, stroke: .7pt + keep) = {
     rect((x0, y0), (x1, y1), fill: fill, stroke: stroke, radius: 2)
     content(((x0 + x1) / 2, (y0 + y1) / 2), body)
@@ -666,7 +586,7 @@
 
   // input and in_proj: q, z rows (kept) below, k, v, b rows (dropped) above
   bx(0, 108, 30, 132, m($x_t$), fill: c.grey1, stroke: .6pt + c.line)
-  arw((30, 120), (50, 120))
+  arrow((30, 120), (50, 120))
   rect((50, 70), (115, 150), fill: c.blue1, stroke: .7pt + keep)
   rect((50, 150), (115, 230), fill: c.orange1, stroke: drop-stroke)
   content((82.5, 125), lbl([q], fill: keep, weight: 600))
@@ -675,32 +595,32 @@
   content((82.5, 238), txt[in_proj], anchor: "south")
 
   // write path: the delta of token t
-  arw((115, 215), (150, 215), color: drop, dash: "dashed")
+  arrow((115, 215), (150, 215), color: drop, dash: "dashed")
   bx(150, 203, 250, 227, m($beta k (v - S^top k)^top$, fill: drop), fill: c.orange1, stroke: drop-stroke)
-  arw((230, 203), (230, 183), color: drop, dash: "dashed")
+  arrow((230, 203), (230, 183), color: drop, dash: "dashed")
 
   // state lane
   bx(140, 162, 200, 188, m($S_(t-1)$), fill: c.teal1, stroke: .7pt + c.teal)
   content((170, 158), txt(size: 7pt)[state from tokens < t], anchor: "north")
-  arw((200, 175), (222, 175), color: c.ink)
+  arrow((200, 175), (222, 175), color: c.ink)
   circle((230, 175), radius: 8, fill: paper, stroke: drop-stroke)
   content((230, 175), lbl([+], fill: drop, weight: 600))
-  arw((238, 175), (265, 175), color: c.ink)
+  arrow((238, 175), (265, 175), color: c.ink)
   bx(265, 162, 320, 188, m($S_t$), fill: c.teal1, stroke: .7pt + c.teal)
-  arw((320, 175), (350, 175), color: drop, dash: "dashed")
+  arrow((320, 175), (350, 175), color: drop, dash: "dashed")
   content((354, 175), txt(size: 7pt, fill: drop)[written back for t + 1], anchor: "west")
 
   // read path
-  arw((115, 125), (255, 125), color: keep)
+  arrow((115, 125), (255, 125), color: keep)
   bx(255, 112, 330, 138, m($o_t = S_t^top q$))
-  arw((292, 162), (292, 138), color: c.ink)
-  arw((330, 125), (350, 125), color: keep)
+  arrow((292, 162), (292, 138), color: c.ink)
+  arrow((330, 125), (350, 125), color: keep)
   bx(350, 112, 475, 138, m($"RMSNorm"(o_t) dot.o "SiLU"(z)$))
   line((115, 95), (412, 95), stroke: .8pt + keep)
-  arw((412, 95), (412, 112), color: keep)
-  arw((475, 125), (492, 125), color: keep)
+  arrow((412, 95), (412, 112), color: keep)
+  arrow((475, 125), (492, 125), color: keep)
   bx(492, 112, 547, 138, lbl([out_proj], weight: 600), fill: c.blue1)
-  arw((547, 125), (560, 125), color: keep)
+  arrow((547, 125), (560, 125), color: keep)
   content((563, 125), m($y_t$), anchor: "west")
 
   // legend
@@ -745,18 +665,11 @@
 #let fig-gdn-overlap() = canvas({
   import cetz.draw: *
   let (w, h) = (400, 220)
-  let X(b) = b / 100 * w
-  let Y(o) = (o - 60) / 40 * h
-  content((-34, h + 16), tag[linear-layer Top-30% overlap], anchor: "west")
-  for o in range(60, 101, step: 10) {
-    line((0, Y(o)), (w, Y(o)), stroke: if o == 60 { axis-stroke } else { grid-stroke })
-    content((-6, Y(o)), lbl(str(o) + "%", size: 7.5pt), anchor: "east")
-  }
-  for b in range(0, 101, step: 20) {
-    line((X(b), 0), (X(b), -3), stroke: axis-stroke)
-    content((X(b), -11), lbl(str(b) + "%", size: 7.5pt))
-  }
-  content((w / 2, -25), txt[proxy weight bytes, share of exact GDN's in_proj_qkvz + out_proj (estimate)])
+  let X = coord(0, 100, w)
+  let Y = coord(60, 100, h)
+  frame(w, h, title: [linear-layer Top-30% overlap], x-title: [proxy weight bytes, share of exact GDN's in_proj_qkvz + out_proj (estimate)])
+  y-grid(range(60, 101, step: 10), Y, 0, w, format: pct)
+  x-ticks(range(0, 101, step: 20), X, format: pct)
   let P(b, o) = (X(b), Y(o))
   series((P(9.77, 81.35), P(17.58, 89.6), P(62.5, 90.24)), c.blue)
   series((P(15.63, 82.916), P(28.13, 96.49), P(100, 100)), c.orange, marker: "square")
@@ -780,7 +693,7 @@
   content((lx + 18, ly - 26), lbl("no GDN, or low rank", size: 7.5pt), anchor: "west")
 })
 
-#let fig-gdn-latency() = hbars(
+#let fig-gdn-latency() = canvas(hbars(
   (
     ([exact GDN decode (gpt-fast)], 211.82, c.grey2, [211.8 µs · 132.5 MiB]),
     ([TileLang no-write, BF16 proj], 105.87, c.blue2, [105.9 µs · 82.3 MiB · *2.0×*]),
@@ -789,7 +702,7 @@
   ),
   1.3,
   unit: [one layer, CUDA graph, cold L2, RTX 3090],
-)
+))
 
 // ============================================================================
 // 4. CPU Stage 1
@@ -799,10 +712,7 @@
 #let fig-plan() = canvas({
   import cetz.draw: *
   let (gy, cy, h) = (64, 0, 24)
-  let block(x0, x1, y, body, fill, stroke, ink: c.ink) = {
-    rect((x0, y), (x1, y + h), fill: fill, stroke: stroke, radius: 2)
-    content(((x0 + x1) / 2, y + h / 2), lbl(body, size: 7.5pt, fill: ink, weight: 600))
-  }
+  let block = plan-block.with(h: h)
   let dashed(col) = (paint: col, thickness: .7pt, dash: "dashed")
   content((-10, gy + h / 2), lbl("GPU", weight: 600), anchor: "east")
   content((-10, cy + h / 2), lbl("CPU", weight: 600), anchor: "east")
@@ -814,8 +724,8 @@
   block(0, 140, cy, [warm Stage 1 weights?], paper, dashed(c.orange), ink: c.orange)
   block(170, 262, cy, [Stage 1#sub[i]], c.orange, .7pt + c.orange, ink: paper)
   block(282, 440, cy, [idle: share FFN#sub[i]?], paper, dashed(c.muted), ink: c.muted)
-  line((158, gy), (172, cy + h), stroke: .8pt + c.teal, mark: (end: "stealth", fill: c.teal, scale: .5))
-  line((262, cy + h), (282, gy), stroke: .8pt + c.orange, mark: (end: "stealth", fill: c.orange, scale: .5))
+  arrow((158, gy), (172, cy + h), color: c.teal)
+  arrow((262, cy + h), (282, gy), color: c.orange)
   content((280, 44), txt(size: 7pt, fill: c.orange)[mask#sub[i]], anchor: "west")
   line((170, -6), (170, -10), (262, -10), (262, -6), stroke: .6pt + c.line)
   content((216, -14), lbl([goal 1: hide under attn#sub[i]], size: 7.5pt), anchor: "north")
@@ -845,28 +755,25 @@
     line((X(at), -2), (X(at), 70 + bh + 2), stroke: (paint: c.danger, thickness: .6pt, dash: "dashed"))
   }
   content((X(84.19) + 3, 52), txt(size: 7pt, fill: c.danger)[attn#sub[i] ends: the window], anchor: "west")
+  // Layer after layer until tmax; a label only on blocks that fit.
   for (label, y, at, ft) in gpu {
-    content((-8, y + bh / 2), lbl(label, size: 7.5pt), anchor: "east")
+    let spans = ()
     let (t, k) = (0, 0)
     while t < tmax {
       let first = k == 0
-      rect((X(t), y), (X(t + at), y + bh), fill: if first { c.blue } else { c.blue2 }, stroke: .5pt + paper)
-      if first { content((X(t + at / 2), y + bh / 2), lbl([attn#sub[i]], size: 6.5pt, fill: paper, weight: 600)) }
+      spans.push((t, t + at, if first { c.blue } else { c.blue2 }, if first { lbl([attn#sub[i]], size: 6.5pt, fill: paper, weight: 600) }))
       let f0 = t + at
       if f0 < tmax {
-        rect((X(f0), y), (X(f0 + ft), y + bh), fill: c.blue1, stroke: .5pt + paper)
-        if f0 + ft <= tmax {
-          let name = if first [FFN#sub[i]] else [FFN#sub[i+#k]]
-          content((X(f0 + ft / 2), y + bh / 2), lbl(name, size: 6.5pt, fill: c.blue))
-        }
+        let name = if first [FFN#sub[i]] else [FFN#sub[i+#k]]
+        spans.push((f0, f0 + ft, c.blue1, if f0 + ft <= tmax { lbl(name, size: 6.5pt, fill: c.blue) }))
       }
       t += at + ft
       k += 1
     }
+    lanes(((label, spans),), X, y: y + bh, h: bh)
   }
   for (label, y, t, fill) in cpu {
-    content((-8, y + bh / 2), lbl(label, size: 7.5pt), anchor: "east")
-    rect((X(0), y), (X(t), y + bh), fill: fill, stroke: .5pt + paper)
+    lanes(((label, ((0, t, fill),)),), X, y: y + bh, h: bh)
     // Where the GPU is when this Stage 1 ends.
     line((X(t), y + bh), (X(t), 96 + bh + 2), stroke: (paint: c.muted, thickness: .6pt, dash: "dotted"))
     let ink = if fill == c.orange { paper } else { c.ink }
@@ -875,10 +782,7 @@
     content((X(t) - 4, y + bh / 2), lbl([GPU done with #layers.at(0) / #layers.at(1) layers], size: 7pt, fill: ink), anchor: "east")
   }
   line((0, -6), (X(tmax), -6), stroke: axis-stroke)
-  for t in range(0, 901, step: 100) {
-    line((X(t), -6), (X(t), -9), stroke: axis-stroke)
-    content((X(t), -16), lbl(str(t), size: 7pt))
-  }
+  x-ticks(range(0, 901, step: 100), X, y: -6, gap: 10, size: 7pt)
   content((X(tmax) + 4, -16), txt(size: 7pt)[µs], anchor: "west")
 })
 
@@ -933,10 +837,7 @@
 #let fig-warm-plan() = canvas({
   import cetz.draw: *
   let (h, gy, cy) = (20, 150, 116)
-  let block(x0, x1, y, body, fill, stroke, ink: c.ink) = {
-    rect((x0, y), (x1, y + h), fill: fill, stroke: stroke, radius: 2)
-    content(((x0 + x1) / 2, y + h / 2), lbl(body, size: 7.5pt, fill: ink, weight: 600))
-  }
+  let block = plan-block.with(h: h)
   content((-8, gy + h / 2), lbl("GPU", weight: 600), anchor: "east")
   content((-8, cy + h / 2), lbl("CPU", weight: 600), anchor: "east")
   block(0, 200, gy, [FFN#sub[i−1]], c.blue1, .7pt + c.blue)
@@ -946,8 +847,8 @@
   content((211, gy + h + 3), txt(size: 7pt, fill: c.teal)[Attn_prox#sub[i]], anchor: "south")
   block(0, 200, cy, [warm layer _i_'s weights], c.orange1, (paint: c.orange, thickness: .7pt, dash: "dashed"), ink: c.orange)
   block(222, 322, cy, [Stage 1#sub[i], from cache], c.orange, .7pt + c.orange, ink: paper)
-  arw((218, gy), (226, cy + h), color: c.teal)
-  arw((322, cy + h), (338, gy), color: c.orange)
+  arrow((218, gy), (226, cy + h), color: c.teal)
+  arrow((322, cy + h), (338, gy), color: c.orange)
   content((334, cy + 12), txt(size: 7pt, fill: c.orange)[mask#sub[i]], anchor: "west")
 
   // Memory below.
@@ -975,10 +876,10 @@
       rect((k0 + 7 + q * 12, 14 + r * 9), (k0 + 15 + q * 12, 20 + r * 9), fill: c.orange2, stroke: none)
     }
   }
-  arw((72, my), (l0, my), color: c.orange)
+  arrow((72, my), (l0, my), color: c.orange)
   content(((80 + l0) / 2, my + 3), txt(size: 7pt)[1 word per 64 B line], anchor: "south")
   content(((80 + l0) / 2, my - 3), txt(size: 7pt, fill: c.muted)[≈ 16 µs / MiB], anchor: "north")
-  arw((l1, my), (k0, my), color: c.orange)
+  arrow((l1, my), (k0, my), color: c.orange)
   content(((l1 + k0) / 2, my + 3), txt(size: 7pt)[compute], anchor: "south")
   content(((l1 + k0) / 2, my - 3), txt(size: 7pt, fill: c.muted)[4 µs / MiB], anchor: "north")
   // Tie each CPU block to its traffic.
@@ -992,19 +893,12 @@
 #let fig-warm-window() = canvas({
   import cetz.draw: *
   let (w, h) = (360, 200)
-  let X(t) = t / 500 * w
-  let Y(t) = t / 550 * h
-  content((-34, h + 16), tag[CPU Stage 1 time after the window], anchor: "west")
-  content((-6, h + 4), txt(size: 7pt)[µs], anchor: "south-east")
-  for t in range(0, 501, step: 100) {
-    line((0, Y(t)), (w, Y(t)), stroke: if t == 0 { axis-stroke } else { grid-stroke })
-    content((-6, Y(t)), lbl(str(t), size: 7.5pt), anchor: "east")
-  }
-  for t in (0, 100, 200, 300, 400, 500) {
-    line((X(t), 0), (X(t), -3), stroke: axis-stroke)
-    content((X(t), -11), lbl(str(t), size: 7.5pt))
-  }
-  content((w / 2, -25), txt[warm-up window W (µs), all 20 threads reading the next layer's weights])
+  let X = coord(0, 500, w)
+  let Y = coord(0, 550, h)
+  frame(w, h, title: [CPU Stage 1 time after the window], unit: [µs],
+    x-title: [warm-up window W (µs), all 20 threads reading the next layer's weights])
+  y-grid(range(0, 501, step: 100), Y, 0, w)
+  x-ticks((0, 100, 200, 300, 400, 500), X)
   line((X(192), 0), (X(192), h), stroke: (paint: c.blue, thickness: .7pt, dash: "dashed"))
   content((X(192) + 3, h - 2), txt(size: 7pt, fill: c.blue)[Q8_0 FFN#sub[i−1] = 192 µs], anchor: "north-west")
   for (v, s) in ((84.19, "KV 0"), (122.77, "KV 8K"), (235.75, "KV 32K")) {
@@ -1028,11 +922,8 @@
   let (bh, step) = (15, 24)
   let attn-end = 192 + 84.19
   let gy = 4 * step + 6
-  content((-8, gy + bh / 2), lbl("GPU", weight: 600), anchor: "east")
-  rect((X(0), gy), (X(192), gy + bh), fill: c.blue1, stroke: .5pt + c.blue)
-  content((X(96), gy + bh / 2), lbl([FFN#sub[i−1] · 192], size: 7pt))
-  rect((X(192), gy), (X(attn-end), gy + bh), fill: c.blue2, stroke: .5pt + c.blue)
-  content((X(234), gy + bh / 2), lbl([attn#sub[i] · 84], size: 7pt))
+  lanes(((text(weight: 600)[GPU], ((0, 192, c.blue1, [FFN#sub[i−1] · 192]), (192, attn-end, c.blue2, [attn#sub[i] · 84]))),),
+    X, y: gy + bh, h: bh, size: 8pt, stroke: .5pt + c.blue)
   content((X(attn-end) + 6, gy + bh / 2), txt(size: 7pt)[then FFN#sub[i] waits for the mask], anchor: "west")
   let rows = (
     ([dense, no warm-up], none, 524.8),
@@ -1040,17 +931,16 @@
     ([input-sparse, _s_#sub[1] = 0.7], none, 203.1),
     ([input-sparse, _s_#sub[1] = 0.9], none, 76.5),
   )
+  lanes(rows.map(((label, warm, t)) => (label, ((192, 192 + t, c.orange,
+    lbl(if t > 150 [Stage 1 · #num(t, digits: 0)] else [#num(t, digits: 0)], size: 7pt, fill: paper, weight: 600)),))),
+    X, y: 3 * step + bh, h: bh, pitch: step, anchor: "west")
   for (i, (label, warm, t)) in rows.enumerate() {
     let y = (3 - i) * step
-    content((-8, y + bh / 2), lbl(label, size: 7.5pt), anchor: "east")
     if warm != none {
       rect((X(0), y), (X(warm), y + bh), fill: c.orange1, stroke: (paint: c.orange, thickness: .6pt, dash: "dashed"))
       content((X(warm / 2), y + bh / 2), lbl([warm-up], size: 7pt, fill: c.orange))
     }
     let end = 192 + t
-    rect((X(192), y), (X(end), y + bh), fill: c.orange, stroke: .5pt + paper)
-    let body = if t > 150 [Stage 1 · #num(t, digits: 0)] else [#num(t, digits: 0)]
-    content((X(192) + 4, y + bh / 2), lbl(body, size: 7pt, fill: paper, weight: 600), anchor: "west")
     let d = t - 84.19
     if d > 0 {
       content((X(end) + 5, y + bh / 2), lbl([stall #num(d, digits: 0) µs], size: 7.5pt, fill: c.danger, weight: 600), anchor: "west")
@@ -1119,19 +1009,12 @@
 #let fig-sparse-latency() = canvas({
   import cetz.draw: *
   let (w, h) = (360, 210)
-  let X(s) = s / 0.9 * w
-  let Y(t) = t / 700 * h
-  content((-34, h + 16), tag[CPU Stage 1 per layer], anchor: "west")
-  content((-6, h + 4), txt(size: 7pt)[µs], anchor: "south-east")
-  for t in range(0, 701, step: 100) {
-    line((0, Y(t)), (w, Y(t)), stroke: if t == 0 { axis-stroke } else { grid-stroke })
-    content((-6, Y(t)), lbl(str(t), size: 7.5pt), anchor: "east")
-  }
-  for s in sp-s1 {
-    line((X(s), 0), (X(s), -3), stroke: axis-stroke)
-    content((X(s), -11), lbl(str(s), size: 7.5pt))
-  }
-  content((w / 2, -25), txt[input sparsity _s_#sub[1] (share of the 4096 inputs skipped)])
+  let X = coord(0, 0.9, w)
+  let Y = coord(0, 700, h)
+  frame(w, h, title: [CPU Stage 1 per layer], unit: [µs],
+    x-title: [input sparsity _s_#sub[1] (share of the 4096 inputs skipped)])
+  y-grid(range(0, 701, step: 100), Y, 0, w)
+  x-ticks(sp-s1, X)
   let attn = ((84.19, "KV 0"), (122.77, "KV 8K"), (235.75, "KV 32K"))
   for (v, s) in attn {
     line((0, Y(v)), (w, Y(v)), stroke: (paint: c.teal, thickness: .7pt, dash: "dotted"))
@@ -1181,7 +1064,6 @@
     let d = 2 / cells(b)
     -1 + (calc.min(calc.floor((v + 1) / d), cells(b) - 1) + 0.5) * d
   }
-  let minus(v) = str(v).replace("-", "−")
   // (a) One weight at b = 0..3.
   let Xa(v) = (v + 1) * sx
   let Ya(b) = (3 - b) * pitch + 20
@@ -1202,19 +1084,14 @@
     content((Xa(1) + 6, y), lbl([error #num(w - m, digits: 3)], size: 7pt, fill: c.orange), anchor: "west")
   }
   line((Xa(w), Ya(3) - 7), (Xa(w), Ya(0) + 7), stroke: 1pt + c.ink)
-  for v in (-1, 0, 1) { content((Xa(v), Ya(3) - 14), lbl(minus(v), size: 7pt, fill: c.muted)) }
+  for v in (-1, 0, 1) { content((Xa(v), Ya(3) - 14), lbl(str(v), size: 7pt, fill: c.muted)) }
   // (b) The error over the whole interval.
   let bx = Xa(1) + 100
   let yc = Ya(1.5)
   let Xb(v) = bx + (v + 1) * sx
   let Yb(e) = yc + e * sy
   content((Xb(-1) - 30, top), lbl([(b) error _w_ − _ŵ_ for every _w_], weight: 600), anchor: "west")
-  for e in (-1, -0.5, 0.5, 1) {
-    line((Xb(-1), Yb(e)), (Xb(1), Yb(e)), stroke: grid-stroke)
-    content((Xb(-1) - 5, Yb(e)), lbl(minus(e), size: 7pt, fill: c.muted), anchor: "east")
-  }
-  line((Xb(-1), yc), (Xb(1), yc), stroke: axis-stroke)
-  content((Xb(-1) - 5, yc), lbl("0", size: 7pt, fill: c.muted), anchor: "east")
+  y-grid((-1, -0.5, 0, 0.5, 1), Yb, Xb(-1), Xb(1), axis: 0, gap: 5, size: 7pt, fill: c.muted)
   line((Xb(-1), Yb(-1)), (Xb(1), Yb(1)), stroke: 1.2pt + c.muted)
   for (b, color) in ((1, c.blue), (2, c.orange)) {
     let d = 2 / cells(b)
@@ -1226,7 +1103,7 @@
   for (b, e, ms, color) in ((0, 1, "1/3", c.muted), (1, 0.5, "1/12", c.blue), (2, 0.25, "1/48", c.orange)) {
     content((Xb(1) + 5, Yb(e)), lbl([_b_ = #b: mean square #ms], size: 7pt, fill: color, weight: 600), anchor: "west")
   }
-  for v in (-1, 0, 1) { content((Xb(v), Yb(-1) - 10), lbl(minus(v), size: 7pt, fill: c.muted)) }
+  for v in (-1, 0, 1) { content((Xb(v), Yb(-1) - 10), lbl(str(v), size: 7pt, fill: c.muted)) }
   content((Xb(0), Yb(-1) - 22), txt(size: 7.5pt)[weight _w_])
   content((Xa(0), Ya(3) - 26), txt(size: 7.5pt)[weight _w_])
 })
@@ -1292,15 +1169,9 @@
   let Y(b) = b * sy
   rect((X(lo), 0), (X(0), Y(bmax)), fill: c.grey1, stroke: none)
   content((X((lo + 0) / 2), Y(bmax) - 8), txt(size: 7pt)[0 bits = skipped input], anchor: "north")
-  for b in range(5) {
-    line((X(lo), Y(b)), (X(hi), Y(b)), stroke: if b == 0 { axis-stroke } else { grid-stroke })
-    content((X(lo) - 5, Y(b)), lbl(str(b), size: 7.5pt), anchor: "east")
-  }
+  y-grid(range(5), Y, X(lo), X(hi), gap: 5)
   content((X(lo) - 22, Y(bmax / 2)), txt(size: 7.5pt)[bits #linebreak() _b#sub[i]_], anchor: "east")
-  for (k, s) in ((-1, [√θ / 2]), (0, [√θ]), (1, [2√θ]), (2, [4√θ]), (3, [8√θ]), (4, [16√θ])) {
-    line((X(k), 0), (X(k), -3), stroke: axis-stroke)
-    content((X(k), -11), lbl(s, size: 7.5pt))
-  }
+  x-ticks(((-1, [√θ / 2]), (0, [√θ]), (1, [2√θ]), (2, [4√θ]), (3, [8√θ]), (4, [16√θ])), X)
   content((X((lo + hi) / 2), -27), txt[row importance #box[$|x_i| dot norm(W_(i,:))$] (log scale, ×2 per tick)])
   // Closed form, clipped at 0.
   line((X(lo), 0), (X(0), 0), (X(hi), Y(hi)), stroke: (paint: c.muted, thickness: 1pt, dash: "dashed"))
@@ -1384,24 +1255,24 @@
   }
   line((X(0), -4), (X(0), top), stroke: axis-stroke)
   for v in (-1, -0.5, 0, 0.5, 1) {
-    content((X(v), -12), lbl(str(v).replace("-", "−"), size: 7pt, fill: c.muted))
+    content((X(v), -12), lbl(str(v), size: 7pt, fill: c.muted))
   }
-  let arrow(a, b, y, color) = line((X(a), y), (X(b), y), stroke: 1.6pt + color, mark: (end: "stealth", fill: color, scale: .5))
+  let bar(a, b, y, color) = arrow((X(a), y), (X(b), y), color: color, w: 1.6pt)
   for (i, w) in ws.enumerate() {
     let y = top - (i + .5) * row
-    content((X(lo) - 6, y), lbl([_w_#sub[#(i + 1)] = #str(w).replace("-", "−")], size: 7.5pt), anchor: "east")
+    content((X(lo) - 6, y), lbl([_w_#sub[#(i + 1)] = #str(w)], size: 7.5pt), anchor: "east")
     let v1 = sgn(w) * a1
     let v2 = v1 + sgn(w - v1) * a2
-    arrow(0, v1, y + 3, c.blue)
-    arrow(v1, v2, y - 3, c.orange)
+    bar(0, v1, y + 3, c.blue)
+    bar(v1, v2, y - 3, c.orange)
     // The original weight.
     line((X(w), y - 8), (X(w), y + 8), stroke: 1.4pt + c.ink)
   }
   // Legend.
   let ly = -30
-  line((X(-1.3), ly), (X(-1.1), ly), stroke: 1.6pt + c.blue, mark: (end: "stealth", fill: c.blue, scale: .5))
+  arrow((X(-1.3), ly), (X(-1.1), ly), color: c.blue, w: 1.6pt)
   content((X(-1.05), ly), lbl([layer 1: ±α#sub[1] = ±0.775], size: 7pt), anchor: "west")
-  line((X(-0.15), ly), (X(0.05), ly), stroke: 1.6pt + c.orange, mark: (end: "stealth", fill: c.orange, scale: .5))
+  arrow((X(-0.15), ly), (X(0.05), ly), color: c.orange, w: 1.6pt)
   content((X(0.1), ly), lbl([layer 2: ±α#sub[2] = ±0.275], size: 7pt), anchor: "west")
   line((X(1.05), ly - 6), (X(1.05), ly + 6), stroke: 1.4pt + c.ink)
   content((X(1.1), ly), lbl([original _w_], size: 7pt), anchor: "west")

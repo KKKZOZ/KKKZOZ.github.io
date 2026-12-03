@@ -4,6 +4,7 @@
 #tola-meta((
   title: "QServe W4A8KV4 Quantization and System Co-design for Efficient LLM Serving",
   date: "2025-11-16",
+  summary: "QServe enables efficient W4A8KV4 LLM serving on INT8 tensor cores through progressive group quantization, SmoothAttention for 4-bit key outliers, and weight reordering to avoid main-loop dequantization overhead.",
   tags: ("MLSys-25", "Quantization"),
 ))
 

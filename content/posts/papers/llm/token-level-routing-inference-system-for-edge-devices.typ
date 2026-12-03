@@ -3,6 +3,7 @@
 #tola-meta((
   title: "Token Level Routing Inference System for Edge Devices",
   date: "2025-12-01",
+  summary: "Collaborative edge-cloud inference system using an MLP router on ONNX hidden states to send low-confidence tokens from an edge small model to a cloud SGLang LLM.",
   tags: ("arXiv-2504",),
 ))
 

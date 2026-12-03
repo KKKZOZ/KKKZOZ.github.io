@@ -4,6 +4,7 @@
 #tola-meta((
   title: "LLM.int8() 8-bit Matrix Multiplication for Transformers at Scale",
   date: "2025-08-12",
+  summary: "Scaling 8-bit transformer quantization above 6.7B parameters using vector-wise INT8 quantization for regular activations and online mixed-precision decomposition that isolates outlier dimensions in FP16.",
   tags: ("NIPS2022", "Quantization"),
 ))
 

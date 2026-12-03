@@ -4,6 +4,7 @@
 #tola-meta((
   title: "ServerlessLLM Locality-Enhanced Serverless Inference for Large Language Models",
   date: "2025-06-28",
+  summary: "Notes on ServerlessLLM, which cuts LLM serverless cold-start latency through multi-tier local checkpoint caching, a loading-optimized tensor format, and overlapped weight loading and initialization.",
   tags: ("OSDI-24", "LLM-Inference", "Serverless"),
 ))
 

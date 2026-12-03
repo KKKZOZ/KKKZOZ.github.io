@@ -4,6 +4,7 @@
 #tola-meta((
   title: "Efficient Streaming Language Models with Attention Sinks",
   date: "2025-11-13",
+  summary: "StreamingLLM prevents perplexity collapse on infinite streams without recomputation by keeping initial attention sink tokens alongside a rolling KV cache window and assigning cache-relative positions.",
   tags: ("ICLR-24", "KVCache", "Long-Context"),
 ))
 

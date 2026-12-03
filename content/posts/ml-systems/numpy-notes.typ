@@ -5,6 +5,7 @@
 #tola-meta((
   title: "NumPy Notes",
   date: "2025-05-26",
+  summary: "NumPy 数组操作笔记，涵盖 reshape 与高维 transpose、concatenate 与 stack 的区别、广播规则、布尔索引以及批处理矩阵乘法的维度对齐。",
   tags: ("Dev",),
   weight: 10,
 ))

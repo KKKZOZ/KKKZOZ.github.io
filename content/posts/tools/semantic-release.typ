@@ -3,6 +3,7 @@
 #tola-meta((
   title: "Semantic Release in Practice",
   date: "2025-06-26",
+  summary: "结合 GitHub Actions、commitlint 与 husky 配置 semantic-release 自动发版，并说明常规提交规范与版本号递增规则。",
   tags: ("Dev",),
   draft: true,
   weight: 10,

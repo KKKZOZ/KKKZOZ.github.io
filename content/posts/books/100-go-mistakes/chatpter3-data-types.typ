@@ -4,6 +4,7 @@
 #tola-meta((
   title: "[100 Mistakes in Golang 03] Chapter 3",
   date: "2025-02-20",
+  summary: "Notes on Go data types covering octal literals, slice length and capacity, preallocating slices and maps, nil versus empty slices, backing-array and map-bucket memory leaks, and value comparability.",
   tags: ("Reading Note", "100 Mistakes in Golang"),
   weight: 10,
   series: "100 Mistakes in Golang",

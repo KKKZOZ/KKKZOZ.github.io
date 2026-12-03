@@ -4,6 +4,7 @@
 #tola-meta((
   title: "EAGLE Speculative Sampling Requires Rethinking Feature Uncertainty",
   date: "2025-11-10",
+  summary: "EAGLE performs speculative drafting at the second-to-top-layer feature level and resolves sampling uncertainty by conditioning next-feature prediction on both prior features and shifted sampled tokens.",
   tags: ("ICML-24", "LLM-Inference"),
 ))
 

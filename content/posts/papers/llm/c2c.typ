@@ -4,6 +4,7 @@
 #tola-meta((
   title: "C2C",
   date: "2025-12-06",
+  summary: "C2C fuses KV caches between a sharer and a receiver LLM during prefill using projection, input-aware head weighting, and Gumbel-sigmoid layer gates, motivated by cache enrichment and transformation oracle experiments.",
   tags: ("LLM-Inference", "KVCache", "Collaborative-Inference"),
   draft: true,
 ))

@@ -4,7 +4,7 @@
 // Same conventions as /utils/figure.typ: 1pt per unit, y grows upward, < ~560pt wide.
 
 #import "@tola-modules/nasapunk:0.0.0": cetz
-#import "@tola-modules/nasapunk:0.0.0": arrow, box-swatch, c, curve-arrow, legend, pill, tag, txt
+#import "@tola-modules/nasapunk:0.0.0": arrow, box-swatch, c, curve-arrow, lanes, legend, pill, tag, txt
 
 // Op tones: CUDA-Graph-safe ops are blue, Attention (eager) is orange.
 #let _op(x0, x1, y, h, body, attn: false) = {
@@ -90,27 +90,26 @@
     let y = -m * 40
     let (yc, yg) = (y, y - lh - 4)
     content((0, y - lh - 2), txt(name, size: 8pt, fill: c.ink, weight: 600), anchor: "west")
-    content((t0 - 6, yc - lh / 2), txt("CPU", size: 6.5pt), anchor: "east")
-    content((t0 - 6, yg - lh / 2), txt("GPU", size: 6.5pt), anchor: "east")
-    rect((X(0), yc), (X(span), yc - lh), fill: c.panel, stroke: none)
-    rect((X(0), yg), (X(span), yg - lh), fill: c.panel, stroke: none)
-
+    // Each launch, then its kernels as soon as the launch and the kernels
+    // before them are done.
+    let (cpu, gpu, replays) = ((), (), ())
     let (tc, tg) = (0, 0)
     for (kind, ks) in items {
       let cost = if kind == "g" { G } else { L }
-      rect((X(tc), yc), (X(tc + cost), yc - lh), fill: if kind == "g" { c.blue } else { c.grey2 }, stroke: .5pt + white)
+      cpu.push((tc, tc + cost, if kind == "g" { c.blue } else { c.grey2 }))
       tc += cost
       let start = calc.max(tc, tg)
       let first = start
       for (d, attn) in ks {
-        rect((X(start), yg), (X(start + d), yg - lh), fill: if attn { c.orange } else { c.blue2 }, stroke: .4pt + white)
+        gpu.push((start, start + d, if attn { c.orange } else { c.blue2 }))
         start += d
       }
-      if kind == "g" {
-        rect((X(first), yg + 1.5), (X(start), yg - lh - 1.5), fill: none, stroke: .7pt + c.blue)
-      }
+      if kind == "g" { replays.push((first, start)) }
       tg = start
     }
+    lanes((("CPU", cpu), ("GPU", gpu)), X, y: yc, h: lh, pitch: lh + 4, gap: 6, size: 6.5pt, fill: c.muted,
+      stroke: .4pt + white, track: c.panel, extent: (0, span))
+    for (a, b) in replays { rect((X(a), yg + 1.5), (X(b), yg - lh - 1.5), fill: none, stroke: .7pt + c.blue) }
     let n = items.len()
     content((X(tc) + 5, yc - lh / 2), txt(str(n) + " 次 launch", size: 6.5pt, fill: c.ink), anchor: "west")
     line((X(tg), yg + 2), (X(tg), yg - lh - 2), stroke: 1pt + c.ink)

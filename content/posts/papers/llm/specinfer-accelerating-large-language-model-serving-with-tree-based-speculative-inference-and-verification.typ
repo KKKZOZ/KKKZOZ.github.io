@@ -4,6 +4,7 @@
 #tola-meta((
   title: "SpecInfer Accelerating Large Language Model Serving with Tree-based Speculative Inference and Verification",
   date: "2025-07-25",
+  summary: "Notes on SpecInfer, which organizes multiple speculative candidates into a token tree and verifies them in parallel using a topology-aware causal mask and multi-step speculative sampling.",
   tags: ("ASPLOS-24", "LLM-Inference", "Speculative-Decoding"),
 ))
 

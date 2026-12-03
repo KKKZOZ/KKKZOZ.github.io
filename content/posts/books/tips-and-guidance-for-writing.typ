@@ -4,6 +4,7 @@
 #tola-meta((
   title: "Tips and Guidance for Writing",
   date: "2025-03-31",
+  summary: "Reading notes from Gernot Heiser's technical writing guide on maintaining reader context, structuring theses and systems papers from abstract to evaluation, and writing clear, concise prose.",
   tags: ("Reading Note",),
   weight: 10,
 ))

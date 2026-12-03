@@ -4,6 +4,7 @@
 #tola-meta((
   title: "A Survey of Resource-efficient LLM and Multimodal Foundation Models",
   date: "2025-08-21",
+  summary: "Notes on a survey of resource-efficient LLMs and multimodal foundation models, covering Transformer compute and KV cache costs, MoE and early exiting, sparse inference, quantization, and federated learning.",
   tags: ("arXiv-24", "Survey"),
 ))
 

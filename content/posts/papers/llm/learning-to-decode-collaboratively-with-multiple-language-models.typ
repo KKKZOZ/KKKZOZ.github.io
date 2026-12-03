@@ -3,6 +3,7 @@
 #tola-meta((
   title: "Learning to Decode Collaboratively with Multiple Language Models",
   date: "2025-12-02",
+  summary: "Draft notes formulating token-level collaborative decoding between small and large language models as a Markov decision process, where a thresholded router policy trades answer correctness against compute cost.",
   tags: ("LLM-Inference", "Collaborative-Inference"),
   draft: true,
 ))

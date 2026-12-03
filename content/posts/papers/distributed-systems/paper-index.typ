@@ -3,6 +3,7 @@
 #tola-meta((
   title: "Distributed Papers Index",
   date: "2025-08-01",
+  summary: "Index of reading notes on foundational distributed systems papers, including MapReduce, Bigtable, Chubby, ZooKeeper, Zab, Chain Replication, FaRM, CAP, and Lamport Clocks.",
 ))
 
 #quote(block: true)[

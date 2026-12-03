@@ -4,6 +4,7 @@
 #tola-meta((
   title: "EdgeMoE Empowering Sparse Large Language Models on Mobile Devices",
   date: "2025-08-24",
+  summary: "EdgeMoE serves MoE LLMs under tight mobile memory budgets by keeping non-expert weights resident, applying sensitivity-guided expert quantization, and prefetching storage-backed experts from cross-layer activation paths.",
   tags: ("IEEE-TMC-25", "LLM-Inference", "MoE"),
 ))
 

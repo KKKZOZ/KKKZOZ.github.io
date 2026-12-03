@@ -4,6 +4,7 @@
 #tola-meta((
   title: "KVCache Cache in the Wild Characterizing and Optimizing KVCache Cache at a Large Cloud Provider",
   date: "2025-12-06",
+  summary: "Production consumer and API traces reveal short, exponentially distributed KV block lifespans and prompt-head skew, motivating a category-aware eviction policy that ranks blocks by predicted near-future reuse probability.",
   tags: ("ATC-25", "KVCache"),
 ))
 

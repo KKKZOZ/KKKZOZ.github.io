@@ -4,6 +4,7 @@
 #tola-meta((
   title: "TPI-LLM Serving 70B-scale LLMs Efficiently on Low-resource Mobile Devices",
   date: "2025-08-17",
+  summary: "TPI-LLM serves 70B-scale LLMs across mobile devices using tensor parallelism, star-based allreduce for low link latency, and asynchronous sliding-window weight offloading, with notes on evaluation gaps.",
   tags: ("TSC-24", "LLM-Inference", "Tensor-Parallelism"),
 ))
 

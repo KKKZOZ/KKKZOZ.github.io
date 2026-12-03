@@ -4,6 +4,7 @@
 #tola-meta((
   title: "SmallThinker A Family of Efficient Large Language Models Natively Trained for Local Deployment",
   date: "2025-08-25",
+  summary: "Notes on SmallThinker, an LLM family designed for local deployment using fine-grained MoE with ReGLU sparsity, pre-attention routing for SSD expert prefetching, and hybrid sparse attention.",
   tags: ("arXiv-25", "Edge-Devices"),
 ))
 

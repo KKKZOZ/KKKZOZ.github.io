@@ -5,23 +5,16 @@
 // Same conventions as /utils/figure.typ: 1pt per unit, y grows upward, < ~560pt wide.
 
 #import "@tola-modules/nasapunk:0.0.0": cetz
-#import "@tola-modules/nasapunk:0.0.0": arrow, box-swatch, c, legend, pill, seg, tag, txt
+#import "@tola-modules/nasapunk:0.0.0": arrow, axis-stroke, box-swatch, c, coord, frame, grid-stroke, legend, num, pill, seg, series, tag, txt, x-ticks, y-grid
 
-#let grid-stroke = (paint: c.hair, thickness: .5pt, dash: "dotted")
-#let axis-stroke = .6pt + c.line
+// Chart conventions of this post: small muted tick labels, bold data lines.
+#let y-grid = y-grid.with(gap: 5, size: 7pt, fill: c.muted)
+#let x-ticks = x-ticks.with(gap: 6, size: 7pt, fill: c.muted, anchor: "north")
+#let series = series.with(w: 1.5pt, r: 1.8, ring: .8pt)
 
 /// Legend swatch for a data line: a plain stroke, no arrow head.
 #let line-swatch(x, y, color, dash: none) = cetz.draw.line((x, y), (x + 12, y), stroke: (paint: color, thickness: 1.5pt, dash: dash))
 
-/// One decimal, also for whole numbers: 8 -> "8.0".
-#let fmt1(v) = { let s = str(v); if s.contains(".") { s } else { s + ".0" } }
-
-/// A line through `pts` with a dot on each point.
-#let series(pts, color, dash: none, dots: true) = {
-  import cetz.draw: *
-  line(..pts, stroke: (paint: color, thickness: 1.5pt, dash: dash, join: "round"))
-  if dots { for p in pts { circle(p, radius: 1.8, fill: color, stroke: .8pt + white) } }
-}
 
 // ============================================================================
 // Bandwidth along the path between two GPUs on different sockets
@@ -288,17 +281,11 @@
   )
   for (p, (i0, i1, div, ymax, ystep, unit, title, ticks, guides)) in panels.enumerate() {
     let ox = x0 + p * (pw + gap)
-    let px(i) = ox + (i - i0) / (i1 - i0) * pw
-    let py(v) = v / div / ymax * ph
-    for k in range(int(ymax / ystep) + 1) {
-      let v = k * ystep
-      line((ox, v / ymax * ph), (ox + pw, v / ymax * ph), stroke: if v == 0 { axis-stroke } else { grid-stroke })
-      content((ox - 5, v / ymax * ph), txt(str(v) + " " + unit, size: 7pt), anchor: "east")
-    }
-    for (i, lab) in ticks {
-      line((px(i), 0), (px(i), -3), stroke: axis-stroke)
-      content((px(i), -6), txt(lab, size: 7pt), anchor: "north")
-    }
+    let px = coord(i0, i1, pw, at: ox)
+    let Y = coord(0, ymax, ph)
+    let py(v) = Y(v / div)
+    y-grid(range(int(ymax / ystep) + 1).map(k => k * ystep), Y, ox, ox + pw, format: v => str(v) + " " + unit)
+    x-ticks(ticks, px)
     content((ox + pw / 2, ph + 26), txt(title, size: 7.5pt, fill: c.ink, weight: 700))
     for (i, lab) in guides {
       line((px(i), 0), (px(i), ph + 2), stroke: (paint: c.muted, thickness: .6pt, dash: "dashed"))
@@ -367,13 +354,10 @@
   let labels = ("1K", "2K", "4K", "8K", "16K", "32K", "64K", "128K")
   for (k, conc) in (2, 4, 8).enumerate() {
     let ox = x0 + k * (pw + gap)
-    let px(i) = ox + i / 7 * pw
-    let py(v) = v / ymax * ph
-    for v in (0, 25, 50, 75, 100) {
-      line((ox, py(v)), (ox + pw, py(v)), stroke: if v == 0 { axis-stroke } else { grid-stroke })
-      if k == 0 { content((ox - 5, py(v)), txt(str(v), size: 7pt), anchor: "east") }
-    }
-    for i in (0, 3, 7) { content((px(i), -5), txt(labels.at(i), size: 7pt), anchor: "north") }
+    let px = coord(0, 7, pw, at: ox)
+    let py = coord(0, ymax, ph)
+    y-grid((0, 25, 50, 75, 100), py, ox, ox + pw, format: v => if k == 0 { str(v) })
+    x-ticks((0, 3, 7), px, len: 0, gap: 5, format: i => labels.at(i))
     content((ox + pw / 2, ph + 10), txt("concurrency " + str(conc), size: 7.5pt, fill: c.ink, weight: 700))
     let tp1 = a6-tp1.at(k).enumerate().map(((i, v)) => (px(i), py(v)))
     let tp2 = a6-tp2.at(k).enumerate().map(((i, v)) => (px(i), py(v)))
@@ -454,14 +438,10 @@
   let labels = ("1K", "2K", "4K", "8K", "16K", "32K", "64K", "128K")
   for (k, (conc, ymax, ystep)) in ((1, 80, 20), (2, 160, 40), (4, 240, 60), (8, 400, 100)).enumerate() {
     let ox = x0 + k * (pw + gap)
-    let px(i) = ox + i / 7 * pw
-    let py(v) = v / ymax * ph
-    for j in range(int(ymax / ystep) + 1) {
-      let v = j * ystep
-      line((ox, py(v)), (ox + pw, py(v)), stroke: if v == 0 { axis-stroke } else { grid-stroke })
-      content((ox - 4, py(v)), txt(str(v), size: 6.5pt), anchor: "east")
-    }
-    for i in (0, 3, 7) { content((px(i), -5), txt(labels.at(i), size: 7pt), anchor: "north") }
+    let px = coord(0, 7, pw, at: ox)
+    let py = coord(0, ymax, ph)
+    y-grid(range(int(ymax / ystep) + 1).map(j => j * ystep), py, ox, ox + pw, gap: 4, size: 6.5pt)
+    x-ticks((0, 3, 7), px, len: 0, gap: 5, format: i => labels.at(i))
     content((ox + pw / 2, ph + 10), txt("concurrency " + str(conc), size: 7.5pt, fill: c.ink, weight: 700))
     let pts(rows) = rows.at(k).enumerate().map(((i, v)) => (px(i), py(v)))
     series(pts(a100-tp1), c.muted, dash: "dashed")
@@ -505,7 +485,7 @@
     for (k, v) in vals.enumerate() {
       let (fill, ink) = gain-tone(v)
       rect((x0 + k * cw, y), (x0 + (k + 1) * cw, y - ch), fill: fill, stroke: 1pt + white)
-      content((x0 + (k + .5) * cw, y - ch / 2), txt("+" + fmt1(v) + "%", size: 7.5pt, fill: ink, weight: 600))
+      content((x0 + (k + .5) * cw, y - ch / 2), txt("+" + num(v, fixed: true) + "%", size: 7.5pt, fill: ink, weight: 600))
     }
   }
   let lx = x0 + 5 * cw + 24
@@ -595,10 +575,7 @@
   content((x0 + 6, hh / 2), txt(ltext, size: 7.5pt, fill: c.ink, weight: 600), anchor: "west")
   content((x0 + w - 6, hh / 2), txt(rtext, size: 7.5pt, fill: c.ink, weight: 600), anchor: "east")
   line((x0, 0), (x0 + w, 0), stroke: axis-stroke)
-  for (v, lab) in ticks {
-    line((px(v), 0), (px(v), -3), stroke: axis-stroke)
-    content((px(v), -6), txt(lab, size: 7pt), anchor: "north")
-  }
+  x-ticks(ticks, px)
 }
 
 /// Where the parts of a step sit against the two GPUs' ridge points.
@@ -734,19 +711,12 @@
   // Left: TFLOPS against FLOPs per byte.
   let (x0, lw) = (40, 190)
   let (ly0, ly1) = (-0.3, 2.7)
-  let px(v) = x0 + log10(v) / 5 * lw
+  let px = coord(1, 1e5, lw, log: true, at: x0)
   let py(v) = (log10(v) - ly0) / (ly1 - ly0) * h
-  for (v, lab) in ((1, "1"), (10, "10"), (100, "100")) {
-    line((x0, py(v)), (x0 + lw, py(v)), stroke: grid-stroke)
-    content((x0 - 5, py(v)), txt(lab, size: 7pt), anchor: "east")
-  }
-  content((x0 - 26, h / 2), txt("TFLOPS", size: 7.5pt), angle: 90deg)
+  y-grid((1, 10, 100), py, x0, x0 + lw, axis: none)
   line((x0, 0), (x0 + lw, 0), stroke: axis-stroke)
-  for (v, lab) in ((1, "1"), (10, "10"), (100, "100"), (1000, "1K"), (10000, "10K"), (100000, "100K")) {
-    line((px(v), 0), (px(v), -3), stroke: axis-stroke)
-    content((px(v), -6), txt(lab, size: 7pt), anchor: "north")
-  }
-  content((x0 + lw / 2, -20), txt("FLOPs per byte read from memory", size: 7.5pt), anchor: "north")
+  x-ticks(((1, "1"), (10, "10"), (100, "100"), (1000, "1K"), (10000, "10K"), (100000, "100K")), px)
+  frame(lw, h, at: (x0, 0), x-title: [FLOPs per byte read from memory], y-title: [TFLOPS], x-gap: 24, y-gap: 26, size: 7.5pt)
   content((x0 + lw / 2, h + 12), txt(spec.name + ": " + str(calc.round(peak, digits: 1)) + " TFLOPS, " + str(calc.round(spec.bw / 1e9)) + " GB/s", size: 7.5pt, fill: c.ink, weight: 700))
   // Decode attention over FP8 KV: 12 FLOPs per byte, 48 with MTP.
   rect((px(12), 0), (px(48), h), fill: c.teal1, stroke: none)
@@ -765,19 +735,12 @@
   // Right: tokens per second against tokens per step.
   let (rx0, rw) = (x0 + lw + 64, 216)
   let (ry0, ry1) = (1.2, 5.3)
-  let qx(b) = rx0 + calc.log(b, base: 2) / 14 * rw
+  let qx = coord(1, 16384, rw, log: true, at: rx0)
   let qy(v) = (log10(v) - ry0) / (ry1 - ry0) * h
-  for (v, lab) in ((100, "100"), (1000, "1K"), (10000, "10K"), (100000, "100K")) {
-    line((rx0, qy(v)), (rx0 + rw, qy(v)), stroke: grid-stroke)
-    content((rx0 - 5, qy(v)), txt(lab, size: 7pt), anchor: "east")
-  }
-  content((rx0 - 30, h / 2), txt("tokens/s", size: 7.5pt), angle: 90deg)
+  y-grid(((100, "100"), (1000, "1K"), (10000, "10K"), (100000, "100K")), qy, rx0, rx0 + rw, axis: none)
   line((rx0, 0), (rx0 + rw, 0), stroke: axis-stroke)
-  for (b, lab) in ((1, "1"), (8, "8"), (64, "64"), (512, "512"), (4096, "4K")) {
-    line((qx(b), 0), (qx(b), -3), stroke: axis-stroke)
-    content((qx(b), -6), txt(lab, size: 7pt), anchor: "north")
-  }
-  content((rx0 + rw / 2, -20), txt("tokens per step", size: 7.5pt), anchor: "north")
+  x-ticks(((1, "1"), (8, "8"), (64, "64"), (512, "512"), (4096, "4K")), qx)
+  frame(rw, h, at: (rx0, 0), x-title: [tokens per step], y-title: [tokens/s], x-gap: 24, size: 7.5pt)
   content((rx0 + rw / 2, h + 12), txt("Qwen3.8-27B, TP=1 and TP=2", size: 7.5pt, fill: c.ink, weight: 700))
   line((qx(8192), 0), (qx(8192), h), stroke: (paint: c.muted, thickness: .6pt, dash: "dashed"))
   content((qx(8192) - 3, 4), txt([prefill\ chunk], size: 6.5pt), anchor: "south-east")

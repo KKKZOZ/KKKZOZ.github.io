@@ -14,12 +14,11 @@
 // Figures that colour work by owner use `thread-fill`.
 
 #import "@tola-modules/nasapunk:0.0.0": cetz
-#import "@tola-modules/nasapunk:0.0.0": arrow, box-swatch, c, legend, tag, txt
+#import "@tola-modules/nasapunk:0.0.0": arrow, axis-stroke, box-swatch, c, grid-stroke, legend, num, tag, txt
 #import "@tola-modules/nasapunk:0.0.0": palette
 #import "/figures/tilelang.typ": thread-fill
 
 #let cell-stroke = .4pt + c.line
-#let grid-stroke = (paint: c.hair, thickness: .5pt, dash: "dotted")
 
 /// A rows x cols grid; `o` is the top-left corner, rows grow downward.
 /// `paint(r, k)` gives a fill (or none), `body(r, k)` optional centred content.
@@ -398,9 +397,6 @@
 #let gemv-bytes = (4096 * 14336 + 14336 + 4096) * 2
 #let gb-per-s(us) = gemv-bytes / us / 1e3
 
-/// One decimal, also for whole numbers: 170 -> "170.0".
-#let fmt1(v) = { let s = str(calc.round(v, digits: 1)); if s.contains(".") { s } else { s + ".0" } }
-
 /// Algorithmic bandwidth of every kernel, default config and autotuned,
 /// against the A6000's 768 GB/s and torch.compile.
 #let fig-results() = cetz.canvas(length: 1pt, {
@@ -425,7 +421,7 @@
   }
   let bottom = y + 2
   for v in (0, 200, 400, 600, 800) {
-    line((px(v), 8), (px(v), bottom), stroke: if v == 0 { .6pt + c.line } else { grid-stroke })
+    line((px(v), 8), (px(v), bottom), stroke: if v == 0 { axis-stroke } else { grid-stroke })
     content((px(v), bottom - 4), txt(str(v), size: 7pt), anchor: "north")
   }
   content((px(400), bottom - 16), txt("GB/s: bytes of W, x and y divided by the time", size: 7pt), anchor: "north")
@@ -442,7 +438,7 @@
       content((x0 - 8, ry - 7), txt(name, size: 7pt), anchor: "east")
       rect((x0, ry - 1), (px(gb-per-s(d)), ry - 6), fill: c.grey2, stroke: none)
       rect((x0, ry - 7), (px(gb-per-s(t)), ry - 13), fill: c.blue, stroke: none)
-      let lab = if d == t { fmt1(t) + " µs" } else { fmt1(d) + " → " + fmt1(t) + " µs" }
+      let lab = if d == t { num(t, fixed: true) + " µs" } else { num(d, fixed: true) + " → " + num(t, fixed: true) + " µs" }
       content((px(800) + 10, ry - 7), txt(lab, size: 7pt, fill: c.ink), anchor: "west")
     }
   }

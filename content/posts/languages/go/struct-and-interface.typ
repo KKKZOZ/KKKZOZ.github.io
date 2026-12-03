@@ -3,6 +3,7 @@
 #tola-meta((
   title: "Golang Struct and Interfaces",
   date: "2025-01-28",
+  summary: "总结 Go 中接口嵌套接口、结构体嵌套结构体与结构体嵌套接口三种组合方式，并结合面向对象示例说明组合优于继承的设计原因。",
   tags: ("Dev",),
   weight: 10,
 ))

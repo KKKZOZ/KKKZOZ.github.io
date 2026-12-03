@@ -4,6 +4,7 @@
 #tola-meta((
   title: "LServe Efficient Long-sequence LLM Serving with Unified Sparse Attention",
   date: "2025-11-15",
+  summary: "Unifying block-sparse attention across long-context prefill and decode by splitting streaming and retrieval heads and using virtual logical pages with spatial-temporal locality to reconcile KV quantization with page selection.",
   tags: ("arXiv-25", "KVCache", "sparse-attention", "LLM-Inference"),
 ))
 

@@ -4,6 +4,7 @@
 #tola-meta((
   title: "EdgeLLM Fast On-Device LLM Inference With Speculative Decoding",
   date: "2025-07-23",
+  summary: "EdgeLLM accelerates I/O-bound on-device LLM inference via speculative decoding, combining masked multi-branch drafting, batched parallel verification, adaptive fallback thresholds, and provisional generation during target weight loading.",
   tags: ("IEEE-TMC-25", "LLM-Inference", "Speculative-Decoding", "Edge-Devices"),
 ))
 

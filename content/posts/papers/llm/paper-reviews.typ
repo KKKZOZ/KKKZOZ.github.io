@@ -3,6 +3,7 @@
 #tola-meta((
   title: "paper-reviews",
   date: "2025-08-26",
+  summary: "Short summaries and recurring optimization patterns across 21 edge and distributed LLM inference papers, covering sparsity, quantization, KV cache compression, offloading, and speculative decoding.",
   tags: ("Paper Note", "LLM-Inference"),
   draft: true,
 ))

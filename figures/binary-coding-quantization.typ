@@ -4,35 +4,14 @@
 // Small examples are computed by hand in the post; distribution numbers
 // (Gaussian, Laplace, uniform) come from numpy simulations.
 
-#import "@tola-modules/nasapunk:0.0.0": cetz, c, palette, txt
+#import "@tola-modules/nasapunk:0.0.0": arrow, axis-stroke, c, cetz, grid-stroke, palette, series, txt, x-ticks, y-grid
 
 #let paper = palette.paper
-#let grid-stroke = (paint: c.hair, thickness: .5pt, dash: "dotted")
-#let axis-stroke = .6pt + c.line
 #let canvas(body) = cetz.canvas(length: 1pt, body)
-#let lbl(body, size: 8pt, fill: c.ink, weight: 400) = txt(body, size: size, fill: fill, weight: weight)
+#let lbl = txt.with(fill: c.ink)
+#let arrow = arrow.with(w: .8pt)
 #let log10(v) = calc.log(v, base: 10)
-/// A number with a typographic minus sign.
-#let fmt(v) = str(v).replace("-", "−")
 #let sgn(v) = if v >= 0 { 1 } else { -1 }
-
-/// A polyline with a marker on every point.
-#let series(pts, color, dash: none, marker: "circle", w: 1.2pt) = {
-  import cetz.draw: *
-  line(..pts, stroke: (paint: color, thickness: w, dash: dash, join: "round"))
-  for p in pts {
-    let (x, y) = p
-    if marker == "circle" { circle(p, radius: 2.3, fill: color, stroke: .6pt + paper) }
-    if marker == "square" { rect((x - 2.3, y - 2.3), (x + 2.3, y + 2.3), fill: color, stroke: .6pt + paper) }
-    if marker == "hollow" { circle(p, radius: 2.4, fill: paper, stroke: 1pt + color) }
-  }
-}
-
-#let arw(..pts, color: c.line, w: .8pt, dash: none) = cetz.draw.line(
-  ..pts,
-  stroke: (paint: color, thickness: w, dash: dash),
-  mark: (end: "stealth", fill: color, scale: .5),
-)
 
 /// All 2^P sums of +-alpha_p, sorted.
 #let levels(alphas) = {
@@ -73,7 +52,7 @@
   }
   content((x0 - 10, yw), lbl[weight _w#sub[j]_], anchor: "east")
   for (j, v) in w.enumerate() {
-    content((X(j) + cw / 2, yw), lbl(fmt(v), size: 7.5pt, weight: 600))
+    content((X(j) + cw / 2, yw), lbl(str(v), size: 7.5pt, weight: 600))
   }
   content((rx, yw + 6), txt(size: 7pt)[error left after], anchor: "west")
   content((rx, yw - 4), txt(size: 7pt)[planes 1 to _p_], anchor: "west")
@@ -99,7 +78,7 @@
   line((X(0), yr + 8), (X(8), yr + 8), stroke: axis-stroke)
   content((x0 - 10, yr), lbl[3-bit value #box[$hat(w)_j$]], anchor: "east")
   for (j, v) in rec.enumerate() {
-    content((X(j) + cw / 2, yr), lbl(fmt(v), size: 7.5pt, fill: c.blue))
+    content((X(j) + cw / 2, yr), lbl(str(v), size: 7.5pt, fill: c.blue))
   }
   content((X(4), yr - 16), txt(size: 7.5pt)[column _j_: #box[$hat(w)_j = alpha_1 b_(1,j) + alpha_2 b_(2,j) + alpha_3 b_(3,j)$]\; row _p_: bit plane _p_])
 })
@@ -124,7 +103,7 @@
     let lv = levels(al)
     for v in lv {
       circle((X(v), y), radius: 2.8, fill: c.blue, stroke: .6pt + paper)
-      content((X(v), y - 6), lbl(fmt(calc.round(v, digits: 2)), size: 6.5pt, fill: c.muted), anchor: "north")
+      content((X(v), y - 6), lbl(str(calc.round(v, digits: 2)), size: 6.5pt, fill: c.muted), anchor: "north")
     }
     content((X(2) + 10, y), lbl(note, size: 7.5pt), anchor: "west")
   }
@@ -150,17 +129,14 @@
     }
     line((X(0), -4), (X(0), top), stroke: axis-stroke)
     for v in (-1, 0, 1) {
-      content((X(v), -12), lbl(fmt(v), size: 7pt, fill: c.muted))
+      content((X(v), -12), lbl(str(v), size: 7pt, fill: c.muted))
     }
     content((X(-1.5), top + 12), lbl(title, weight: 600), anchor: "west")
-    let bar(a, b, y, color) = line(
-      (X(a), y), (X(b), y),
-      stroke: 1.6pt + color, mark: (end: "stealth", fill: color, scale: .5),
-    )
+    let bar(a, b, y, color) = arrow((X(a), y), (X(b), y), color: color, w: 1.6pt)
     for (i, w) in ws.enumerate() {
       let y = top - (i + .5) * row
       if names {
-        content((X(-1.5) - 6, y), lbl([_w_#sub[#(i + 1)] = #fmt(w)], size: 7.5pt), anchor: "east")
+        content((X(-1.5) - 6, y), lbl([_w_#sub[#(i + 1)] = #str(w)], size: 7.5pt), anchor: "east")
       }
       let v1 = sgn(w) * a1
       let v2 = v1 + sgn(w - v1) * a2
@@ -168,15 +144,15 @@
       bar(v1, v2, y - 3, c.orange)
       line((X(w), y - 8), (X(w), y + 8), stroke: 1.4pt + c.ink)
     }
-    content((X(0.05), -28), lbl([α = (#fmt(a1), #fmt(a2)) · squared error *#sse*], size: 7.5pt))
+    content((X(0.05), -28), lbl([α = (#str(a1), #str(a2)) · squared error *#sse*], size: 7.5pt))
   }
   panel(52, [(a) greedy], 0.5, 0.45, "0.29", names: true)
   panel(310, [(b) α refitted for the same signs], 0.8, 0.6, "0.02")
   let ly = -48
   let X0(v) = 52 + (v + 1.5) * sx
-  line((X0(-1.3), ly), (X0(-1.05), ly), stroke: 1.6pt + c.blue, mark: (end: "stealth", fill: c.blue, scale: .5))
+  arrow((X0(-1.3), ly), (X0(-1.05), ly), color: c.blue, w: 1.6pt)
   content((X0(-1.0), ly), lbl([plane 1: ±α#sub[1]], size: 7pt), anchor: "west")
-  line((X0(0.2), ly), (X0(0.45), ly), stroke: 1.6pt + c.orange, mark: (end: "stealth", fill: c.orange, scale: .5))
+  arrow((X0(0.2), ly), (X0(0.45), ly), color: c.orange, w: 1.6pt)
   content((X0(0.5), ly), lbl([plane 2: ±α#sub[2]], size: 7pt), anchor: "west")
   line((X0(1.8), ly - 6), (X0(1.8), ly + 6), stroke: 1.4pt + c.ink)
   content((X0(1.86), ly), lbl([original _w_], size: 7pt), anchor: "west")
@@ -237,14 +213,9 @@
   let (sx, sy, x0) = (78, 54, 40)
   let X(p) = x0 + p * sx
   let Y(d) = (log10(d) + 2.6) * sy
-  for (d, s) in ((1, "1"), (0.3, "0.3"), (0.1, "0.1"), (0.03, "0.03"), (0.01, "0.01"), (0.003, "0.003")) {
-    line((X(0) - 4, Y(d)), (X(4) + 4, Y(d)), stroke: grid-stroke)
-    content((X(0) - 8, Y(d)), lbl(s, size: 7pt, fill: c.muted), anchor: "east")
-  }
+  y-grid((1, 0.3, 0.1, 0.03, 0.01, 0.003), Y, X(0) - 4, X(4) + 4, axis: none, gap: 4, size: 7pt, fill: c.muted)
   line((X(0) - 4, Y(0.0025)), (X(4) + 4, Y(0.0025)), stroke: axis-stroke)
-  for p in range(5) {
-    content((X(p), Y(0.0025) - 10), lbl(str(p), size: 7.5pt))
-  }
+  x-ticks(range(5), X, y: Y(0.0025), len: 0, gap: 10)
   content((X(2), Y(0.0025) - 24), txt[planes read])
   content((X(0) - 8, Y(1) + 14), txt(size: 7.5pt)[_D_], anchor: "east")
   let pts(ds) = ds.enumerate().map(((p, d)) => (X(p), Y(d)))
@@ -322,7 +293,7 @@
     rect((0, y), (40, y + 18), fill: c.grey1, stroke: .5pt + c.line)
     content((20, y + 9), lbl([_x_#sub[#(k + 1)] = #v], size: 7.5pt))
   }
-  arw((50, 82), (90, 82))
+  arrow((50, 82), (90, 82))
   content((70, 76), align(center, txt(size: 7pt)[once per \ input]), anchor: "north")
   // Table: index bits b1 b2 b3 (1 = +1, 0 = -1).
   let vals = ("−1.5", "2.5", "−3.5", "0.5", "−0.5", "3.5", "−2.5", "1.5")
@@ -347,7 +318,7 @@
     content((rx - 8, y + 9), lbl(name, size: 7.5pt), anchor: "east")
     rect((rx, y), (rx + 48, y + 18), fill: c.blue1, stroke: .5pt + c.blue)
     content((rx + 24, y + 9), lbl(raw(b), size: 8pt))
-    arw((rx - 34, y + 9), (tx + 124, ty(k) + th / 2), color: c.blue)
+    arrow((rx - 34, y + 9), (tx + 124, ty(k) + th / 2), color: c.blue)
     content((rx + 56, y + 9), lbl([→ #vals.at(k)], size: 7.5pt), anchor: "west")
   }
 })

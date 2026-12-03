@@ -4,6 +4,7 @@
 #tola-meta((
   title: "HeteroLLM Accelerating Large Language Model Inference on Mobile SoCs with Heterogeneous AI Accelerators",
   date: "2025-08-24",
+  summary: "HeteroLLM coordinates mobile NPUs and GPUs using layer and tensor partitioning, unified-memory predictive synchronization, and a profiler-guided solver to saturate SoC memory bandwidth and accelerate prefill and decoding.",
   tags: ("arXiv-25", "LLM-Inference", "GPU", "NPU"),
 ))
 

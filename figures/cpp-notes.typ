@@ -2,10 +2,10 @@
 // Same conventions as /utils/figure.typ: 1pt per unit, y grows upward, < ~560pt wide.
 
 #import "@tola-modules/nasapunk:0.0.0": cetz
-#import "@tola-modules/nasapunk:0.0.0": arrow, c
+#import "@tola-modules/nasapunk:0.0.0": arrow, c, txt
 
-#let txt(body, size: 9pt, fill: c.muted, weight: 400) = text(size: size, fill: fill, weight: weight, body)
-#let head(body, fill: c.ink) = text(size: 9pt, weight: 700, fill: fill, body)
+#let txt = txt.with(size: 9pt)
+#let head = txt.with(fill: c.ink, weight: 700)
 
 /// `&ctx` is the address of the variable `ctx`, not its (NULL) value.
 #let fig-pointer() = cetz.canvas(length: 1pt, {

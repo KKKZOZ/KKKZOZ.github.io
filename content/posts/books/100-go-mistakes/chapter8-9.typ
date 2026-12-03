@@ -4,6 +4,7 @@
 #tola-meta((
   title: "[100 Mistakes in Golang 08-09] Chapter 8 & 9",
   date: "2025-03-19",
+  summary: "Notes on Go concurrency covering concurrency versus parallelism, the G-M-P scheduler with work stealing and preemption, choosing mutexes versus channels, and the Go memory model for avoiding data races.",
   tags: ("Reading Note", "100 Mistakes in Golang"),
   weight: 10,
   series: "100 Mistakes in Golang",

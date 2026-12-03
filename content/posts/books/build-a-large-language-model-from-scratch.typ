@@ -4,6 +4,7 @@
 #tola-meta((
   title: "Build a Large Language Model (From Scratch) Reading Note",
   date: "2025-05-20",
+  summary: "从零构建大语言模型读书笔记，涵盖分词与嵌入、自注意力机制、残差连接与解码器结构、采样解码策略、数据集划分及指令微调的批处理方法。",
   tags: ("Reading Note",),
   weight: 10,
 ))

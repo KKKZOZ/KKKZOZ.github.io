@@ -8,8 +8,8 @@ url = "https://github.com/KKKZOZ/tola-theme-nasapunk/releases/download/sarasa-1.
 [modules.nasapunk]
 git = "https://github.com/KKKZOZ/tola-theme-nasapunk"
 subdir = "theme"
-commit = "8c691c46ddff8477fe9c743ce7b19b30384e99d4"
-tree_sha256 = "3dd4258d32486bf4a7d74be06c5b6d898380579501ecf21958a3711256bad97f"
+commit = "b77a495b7032e3a403dbb2b63b9a08fbbaab83e4"
+tree_sha256 = "40705b203f867a72c37f7b93e5d2d36a670d5afc753452d5095977f2e512f1b0"
 
 [packages."@preview/cetz"]
 version = "0.5.2"

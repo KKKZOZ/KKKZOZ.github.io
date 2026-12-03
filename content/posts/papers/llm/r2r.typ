@@ -3,6 +3,7 @@
 #tola-meta((
   title: "R2R",
   date: "2025-12-06",
+  summary: "Early draft notes on R2R collaborative inference, highlighting two open design questions around offline divergent-token identification and online router training.",
   tags: ("LLM-Inference", "Collaborative-Inference"),
   draft: true,
 ))

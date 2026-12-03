@@ -160,7 +160,7 @@
   }
   // axis
   let ya = ys - 34
-  line((40, ya), (500, ya), stroke: .7pt + c.line, mark: (end: "stealth", fill: c.line, scale: .5))
+  arrow((40, ya), (500, ya))
   for (lab, x) in ticks {
     if lab != "…" { line((x, ya + 3), (x, ya - 3), stroke: .7pt + c.line) }
     content((x, ya - 6), txt(lab, size: 6.5pt, fill: c.ink), anchor: "north")

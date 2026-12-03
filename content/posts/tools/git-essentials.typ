@@ -5,6 +5,7 @@
 #tola-meta((
   title: "Git Essentials",
   date: "2025-08-08",
+  summary: "讲解 Git 工作区与暂存区、upstream 追踪、三路合并、reset 三种模式、rebase、cherry-pick 与 worktree 的用法和原理。",
   tags: ("Dev",),
   weight: 10,
 ))

@@ -4,6 +4,7 @@
 #tola-meta((
   title: "EdgeShard Efficient LLM Inference via Collaborative Edge Computing",
   date: "2025-07-01",
+  summary: "EdgeShard partitions LLMs across heterogeneous edge devices and cloud servers using offline profiling and dynamic programming to minimize latency or maximize pipeline throughput under device memory limits.",
   tags: ("IEEE-IoT-J-25", "LLM-Inference", "Edge-Devices"),
 ))
 

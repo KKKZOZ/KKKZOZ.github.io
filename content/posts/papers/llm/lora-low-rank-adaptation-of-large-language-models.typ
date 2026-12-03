@@ -4,6 +4,7 @@
 #tola-meta((
   title: "LoRA Low-Rank Adaptation of Large Language Models",
   date: "2025-07-25",
+  summary: "Adapting pretrained LLMs by freezing base weights and training low-rank update matrices, removing extra inference latency after weight merging and showing that small ranks suffice on attention query and value projections.",
   tags: ("arXiv-21", "LLM-Tuning"),
 ))
 

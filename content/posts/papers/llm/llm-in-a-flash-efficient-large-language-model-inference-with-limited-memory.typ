@@ -4,6 +4,7 @@
 #tola-meta((
   title: "LLM in a flash Efficient Large Language Model Inference with Limited Memory",
   date: "2025-07-30",
+  summary: "Running LLMs from flash memory under limited DRAM by predicting FFN activation sparsity, caching recently active neurons with a sliding window, and bundling co-used rows and columns for larger reads.",
   tags: ("ACL-24", "LLM-Inference", "Commodity-GPU"),
 ))
 

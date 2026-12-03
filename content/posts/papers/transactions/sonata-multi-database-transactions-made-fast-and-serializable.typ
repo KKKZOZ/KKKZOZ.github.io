@@ -4,6 +4,7 @@
 #tola-meta((
   title: "Sonata Multi-Database Transactions Made Fast and Serializable",
   date: "2025-07-13",
+  summary: "Sonata enforces global serializability for multi-database transactions through Commitment Ordering, combining a 2PC coordinator with non-intrusive shims for SSI and S2PL databases.",
   tags: ("VLDB-25", "Distributed-Transactions"),
 ))
 

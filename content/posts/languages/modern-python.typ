@@ -3,6 +3,7 @@
 #tola-meta((
   title: "Modern Python",
   date: "2025-07-06",
+  summary: "Quick reference covering the four roles of __init__.py in Python packages and common CLI commands for project management with uv and linting or formatting with ruff.",
   tags: ("Dev",),
   draft: true,
   weight: 10,

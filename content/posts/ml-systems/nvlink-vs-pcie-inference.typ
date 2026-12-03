@@ -3,7 +3,7 @@
 #import "/figures/nvlink-vs-pcie-inference.typ" as fig
 
 #tola-meta((
-  title: "NVLink vs PCIe in Practice: Bandwidth and LLM Serving",
+  title: "NVLink vs PCIe in LLM Serving",
   date: "2026-11-02",
   summary: "Peer-to-peer and NCCL bandwidth measured on an RTX A6000 and an A100 server, and what NVLink and PCIe change when vLLM serves Qwen3.8-27B with tensor parallelism.",
   tags: ("GPU", "Hardware", "LLM-Inference"),

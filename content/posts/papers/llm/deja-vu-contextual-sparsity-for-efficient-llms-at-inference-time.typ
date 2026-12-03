@@ -4,6 +4,7 @@
 #tola-meta((
   title: "Deja Vu Contextual Sparsity for Efficient LLMs at Inference Time",
   date: "2025-08-04",
+  summary: "Deja Vu accelerates LLM inference by exploiting input-dependent sparsity in attention heads and MLP neurons through asynchronous cross-layer predictors, on-demand KV recomputation, kernel fusion, and coalesced weight layouts.",
   tags: ("arXiv-23", "LLM-Inference", "Theoretical"),
 ))
 

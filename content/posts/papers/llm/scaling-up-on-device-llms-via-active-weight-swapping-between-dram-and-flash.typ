@@ -4,6 +4,7 @@
 #tola-meta((
   title: "Scaling Up On-Device LLMs via Active-Weight Swapping Between DRAM and Flash",
   date: "2025-09-01",
+  summary: "ActiveFlow runs large non-ReLU models on edge devices by using cross-layer Top-K activation similarity and reordered flash layouts to preload active weight channels between flash and DRAM.",
   tags: ("arXiv-25", "LLM-Inference", "Edge-Devices", "Sparsity"),
 ))
 
