@@ -44,6 +44,10 @@ math-check = false
 # "Copy Typst source of this page" copies the post alone, without the
 # figure files it imports.
 source-imports = false
+# Links to arXiv papers preview the paper on hover and list it under
+# "References". The theme's `arxiv` hook keeps the papers' metadata in
+# data/arxiv.json (committed, so builds need no network for known papers).
+arxiv = true
 social-links = [
   { label = "GitHub", url = "https://github.com/KKKZOZ" },
 ]
